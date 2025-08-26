@@ -16,6 +16,14 @@ export class BattleScene extends Phaser.Scene {
   create(data: any) {
     GameManager.getInstance().changeState('battle');
 
+    // Check if player has any spirits
+    const saveData = GameManager.getInstance().saveSystem.getSaveData();
+    if (!saveData?.party || saveData.party.length === 0) {
+      // No spirits to battle with - show message and flee
+      this.showNoSpiritsMessage();
+      return;
+    }
+
     // Setup battle background
     this.cameras.main.setBackgroundColor('#1a1a2e');
     
@@ -104,6 +112,11 @@ export class BattleScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-THREE', () => {
       this.battleSystem.playerAttack(2); // Third spirit attacks
     });
+
+    // Add flee option
+    this.input.keyboard?.on('keydown-ESC', () => {
+      this.fleeBattle();
+    });
   }
 
   public updateUI(battleData: any) {
@@ -148,5 +161,42 @@ export class BattleScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     this.time.delayedCall(2000, callback);
+  }
+
+  private showNoSpiritsMessage() {
+    const { width, height } = this.cameras.main;
+    
+    const bg = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.9);
+    const text = this.add.text(width / 2, height / 2 - 30, 'You have no spirits to battle with!', {
+      fontSize: '24px',
+      fontFamily: 'monospace',
+      color: '#ff6666'
+    }).setOrigin(0.5);
+    
+    const subtext = this.add.text(width / 2, height / 2 + 30, 'Fleeing to safety...', {
+      fontSize: '18px',
+      fontFamily: 'monospace',
+      color: '#aaaaaa'
+    }).setOrigin(0.5);
+
+    this.time.delayedCall(2000, () => {
+      this.scene.start('OverworldScene');
+    });
+  }
+
+  private fleeBattle() {
+    // Stop battle music
+    this.sound.get('battle-music')?.stop();
+    
+    const { width, height } = this.cameras.main;
+    const text = this.add.text(width / 2, height / 2, 'You fled from battle!', {
+      fontSize: '32px',
+      fontFamily: 'monospace',
+      color: '#ffff00'
+    }).setOrigin(0.5);
+    
+    this.time.delayedCall(1000, () => {
+      this.scene.start('OverworldScene');
+    });
   }
 }

@@ -16,8 +16,8 @@ export class SaveSystem {
     this.currentSave = {
       playerX: 480,
       playerY: 320,
-      party: [],
-      capturedSpirits: [],
+      party: [0], // Start with Fire Spirit as starter
+      capturedSpirits: [0], // Fire Spirit is already captured
       relicShards: 0,
       currentZone: 'town',
       gameProgress: 0
