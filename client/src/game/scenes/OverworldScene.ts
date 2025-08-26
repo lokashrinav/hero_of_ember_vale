@@ -182,41 +182,44 @@ export class OverworldScene extends Phaser.Scene {
         const bossX = this.currentMap.boss.x * 32;
         const bossY = this.currentMap.boss.y * 32;
         
-        // Create throne first
-        const throne = this.add.rectangle(bossX, bossY + 10, 48, 56, 0x4B0082);
-        throne.setStrokeStyle(2, 0xFFD700); // Gold trim
-        // Throne back
-        const throneBack = this.add.rectangle(bossX, bossY - 20, 52, 40, 0x1A0033);
-        throneBack.setStrokeStyle(2, 0xFFD700);
-        // Throne arms
-        this.add.rectangle(bossX - 20, bossY + 5, 8, 30, 0x4B0082);
-        this.add.rectangle(bossX + 20, bossY + 5, 8, 30, 0x4B0082);
+        // Create elaborate throne
+        // Throne base/platform
+        this.add.rectangle(bossX, bossY + 28, 64, 12, 0x1A0033);
+        this.add.rectangle(bossX, bossY + 32, 72, 8, 0x000000);
         
-        // Create Demon King sitting on throne
+        // Main throne seat
+        const throne = this.add.rectangle(bossX, bossY + 10, 48, 56, 0x4B0082);
+        throne.setStrokeStyle(3, 0xFFD700); // Gold trim
+        
+        // Tall throne back with spikes
+        const throneBack = this.add.rectangle(bossX, bossY - 25, 52, 50, 0x1A0033);
+        throneBack.setStrokeStyle(3, 0xFFD700);
+        
+        // Throne spikes at top
+        this.add.polygon(bossX - 20, bossY - 45, [0,10, 4,0, 8,10], 0xFFD700);
+        this.add.polygon(bossX, bossY - 45, [0,10, 4,0, 8,10], 0xFFD700);
+        this.add.polygon(bossX + 20, bossY - 45, [0,10, 4,0, 8,10], 0xFFD700);
+        
+        // Throne arms with ornate ends
+        this.add.rectangle(bossX - 22, bossY + 5, 10, 30, 0x4B0082);
+        this.add.rectangle(bossX + 22, bossY + 5, 10, 30, 0x4B0082);
+        this.add.circle(bossX - 22, bossY - 8, 6, 0xFFD700);
+        this.add.circle(bossX + 22, bossY - 8, 6, 0xFFD700);
+        
+        // Create Demon King sitting on throne (properly aligned)
         this.demonKing = this.physics.add.sprite(
           bossX, 
-          bossY - 8, 
+          bossY - 5,  // Better alignment on throne
           'enemies', 
           5  // Use the new demon king sprite at index 5
         );
-        this.demonKing.setScale(2.5);
+        this.demonKing.setScale(2.8);  // Slightly larger and imposing
         this.demonKing.setData('isDemonKing', true);
         this.demonKing.setData('hasSpoken', false);
-        
-        // Add menacing aura effect
-        this.tweens.add({
-          targets: this.demonKing,
-          scaleX: 2.7,
-          scaleY: 2.7,
-          alpha: 0.8,
-          duration: 1500,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut'
-        });
+        this.demonKing.setImmovable(true);  // Don't move when player touches
         
         // Add title above throne
-        this.add.text(bossX, bossY - 60, 'DEMON KING', {
+        this.add.text(bossX, bossY - 70, 'DEMON KING', {
           fontSize: '16px',
           fontFamily: 'monospace',
           color: '#ff0000',
@@ -291,10 +294,8 @@ export class OverworldScene extends Phaser.Scene {
         }
       });
       
-      // Direct collision starts battle
-      this.physics.add.overlap(this.player.sprite, this.demonKing, () => {
-        this.scene.start('DemonKingBattle');
-      });
+      // Direct collision with Demon King is blocked (he's on his throne)
+      this.physics.add.collider(this.player.sprite, this.demonKing);
     }
     
     // Check for map transitions
@@ -537,22 +538,35 @@ export class OverworldScene extends Phaser.Scene {
     ).setOrigin(0.5).setScrollFactor(0);
     
     // Camera shake for dramatic effect
-    this.cameras.main.shake(200, 0.01);
+    this.cameras.main.shake(300, 0.015);
     
     // Show dialogues one by one
     const nextDialog = () => {
       dialogIndex++;
       if (dialogIndex < dialogues.length) {
         dialogText.setText(dialogues[dialogIndex]);
-        this.cameras.main.shake(100, 0.005);
+        this.cameras.main.shake(150, 0.008);
       } else {
-        // Clean up and restore movement
-        overlay.destroy();
-        dialogBox.destroy();
-        dialogText.destroy();
-        promptText.destroy();
-        (this.player as any).speed = playerSpeed;
-        spaceKey?.destroy();
+        // Add final chuckle dialogue
+        dialogText.setText("DEMON KING: BWAHAHAHA!!!");
+        dialogText.setColor('#ff0000');
+        dialogText.setFontSize('24px');
+        
+        // Intense screen shake during chuckle
+        this.cameras.main.shake(500, 0.02);
+        
+        // Destroy dialogue UI and start battle after chuckle
+        this.time.delayedCall(1500, () => {
+          overlay.destroy();
+          dialogBox.destroy();
+          dialogText.destroy();
+          promptText.destroy();
+          (this.player as any).speed = playerSpeed;
+          spaceKey?.destroy();
+          
+          // Start the boss battle
+          this.scene.start('DemonKingBattle');
+        });
       }
     };
     
