@@ -83,79 +83,110 @@ export class BootScene extends Phaser.Scene {
     canvas.height = 256; // 4 directions x 64px
     const ctx = canvas.getContext('2d')!;
     
-    // Function to draw a legendary hero sprite
+    // Function to draw the legendary hero sprite (matching provided image)
     const drawHero = (x: number, y: number, frame: number, direction: number) => {
-      // Cape (flowing red cape)
+      // Red Cape (large and flowing)
       ctx.fillStyle = '#DC143C';
       if (direction === 0) { // Facing down
-        ctx.fillRect(x + 18, y + 30, 28, 25);
+        // Cape behind body
+        ctx.fillRect(x + 16, y + 28, 32, 20);
+        ctx.fillRect(x + 18, y + 48, 28, 6);
+        // Cape details for depth
+        ctx.fillStyle = '#B91C1C';
+        ctx.fillRect(x + 16, y + 32, 4, 16);
+        ctx.fillRect(x + 44, y + 32, 4, 16);
       } else if (direction === 1) { // Facing up
-        // Cape hidden behind body
+        // Cape hidden mostly behind body
+        ctx.fillStyle = '#DC143C';
+        ctx.fillRect(x + 20, y + 30, 24, 16);
       } else { // Facing left/right
-        ctx.fillRect(x + 16, y + 30, 20, 25);
+        ctx.fillRect(x + 18, y + 28, 24, 22);
+        ctx.fillRect(x + 20, y + 50, 20, 4);
       }
       
-      // Body (white tunic/armor)
+      // Body (bright white tunic)
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(x + 20, y + 32, 24, 20);
+      ctx.fillRect(x + 22, y + 30, 20, 18);
+      ctx.fillRect(x + 24, y + 28, 16, 4); // Shoulders
       
-      // Belt (brown)
+      // Arms (white sleeves)
+      ctx.fillStyle = '#FFFFFF';
+      if (frame % 2 === 0) {
+        ctx.fillRect(x + 18, y + 32, 4, 8);
+        ctx.fillRect(x + 42, y + 32, 4, 8);
+      } else {
+        ctx.fillRect(x + 18, y + 34, 4, 8);
+        ctx.fillRect(x + 42, y + 34, 4, 8);
+      }
+      
+      // Hands (skin tone)
+      ctx.fillStyle = '#FFDBAC';
+      if (frame % 2 === 0) {
+        ctx.fillRect(x + 18, y + 40, 4, 6);
+        ctx.fillRect(x + 42, y + 40, 4, 6);
+      } else {
+        ctx.fillRect(x + 18, y + 42, 4, 6);
+        ctx.fillRect(x + 42, y + 42, 4, 6);
+      }
+      
+      // Belt (brown leather)
       ctx.fillStyle = '#8B4513';
-      ctx.fillRect(x + 20, y + 44, 24, 4);
+      ctx.fillRect(x + 22, y + 46, 20, 3);
+      ctx.fillStyle = '#FFD700'; // Gold buckle
+      ctx.fillRect(x + 30, y + 46, 4, 3);
       
-      // Pants (white)
-      ctx.fillStyle = '#F5F5F5';
-      ctx.fillRect(x + 20, y + 48, 24, 12);
+      // White pants
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(x + 24, y + 49, 7, 11);
+      ctx.fillRect(x + 33, y + 49, 7, 11);
       
       // Head
       ctx.fillStyle = '#FFDBAC';
-      ctx.fillRect(x + 24, y + 20, 16, 16);
+      ctx.fillRect(x + 26, y + 20, 12, 12);
       
-      // Hair (blonde/golden)
+      // Hair (bright blonde/golden, fluffy style like image)
       ctx.fillStyle = '#FFD700';
-      ctx.fillRect(x + 24, y + 20, 16, 10);
-      // Spiky hair details
-      ctx.fillRect(x + 22, y + 18, 4, 4);
-      ctx.fillRect(x + 38, y + 18, 4, 4);
-      ctx.fillRect(x + 26, y + 16, 12, 4);
+      ctx.fillRect(x + 24, y + 16, 16, 8); // Main hair
+      ctx.fillRect(x + 26, y + 14, 12, 4); // Top
+      ctx.fillRect(x + 22, y + 18, 20, 6); // Sides
+      // Hair highlights
+      ctx.fillStyle = '#FFF8DC';
+      ctx.fillRect(x + 28, y + 16, 4, 2);
+      ctx.fillRect(x + 34, y + 18, 2, 2);
       
-      // Eyes (blue dots)
-      ctx.fillStyle = '#0000FF';
-      ctx.fillRect(x + 28, y + 26, 2, 2);
-      ctx.fillRect(x + 34, y + 26, 2, 2);
+      // Face features
+      // Eyes (blue like heroic character)
+      ctx.fillStyle = '#4169E1';
+      ctx.fillRect(x + 28, y + 24, 2, 2);
+      ctx.fillRect(x + 34, y + 24, 2, 2);
+      // Small smile
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(x + 30, y + 28, 4, 1);
       
-      // Arms (skin tone)
-      ctx.fillStyle = '#FFDBAC';
-      if (frame % 2 === 0) {
-        ctx.fillRect(x + 16, y + 36, 4, 12);
-        ctx.fillRect(x + 44, y + 36, 4, 12);
-      } else {
-        ctx.fillRect(x + 16, y + 34, 4, 12);
-        ctx.fillRect(x + 44, y + 34, 4, 12);
+      // Legendary Sword (prominent and heroic)
+      if (direction !== 1) { // Show sword except when facing away
+        // Sword held high
+        ctx.fillStyle = '#FFD700'; // Golden guard
+        ctx.fillRect(x + 44, y + 36, 8, 3);
+        ctx.fillStyle = '#8B4513'; // Brown grip
+        ctx.fillRect(x + 46, y + 39, 4, 6);
+        // Blade (shiny silver)
+        ctx.fillStyle = '#E5E4E2';
+        ctx.fillRect(x + 47, y + 14, 3, 22);
+        ctx.fillRect(x + 46, y + 12, 5, 3); // Blade tip
+        // Blade shine effect
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(x + 48, y + 16, 1, 16);
       }
       
-      // Sword (silver blade with gold hilt)
-      if (direction !== 1) { // Don't show sword when facing up
-        ctx.fillStyle = '#FFD700'; // Gold hilt
-        if (direction === 0 || direction === 2 || direction === 3) {
-          ctx.fillRect(x + 46, y + 38, 4, 8);
-          // Blade
-          ctx.fillStyle = '#C0C0C0';
-          ctx.fillRect(x + 47, y + 20, 2, 18);
-          // Blade shine
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(x + 47, y + 22, 1, 12);
-        }
-      }
-      
-      // Boots (brown)
+      // Brown boots
       ctx.fillStyle = '#654321';
       if (frame % 2 === 0) {
-        ctx.fillRect(x + 22, y + 60, 8, 4);
+        ctx.fillRect(x + 24, y + 60, 8, 4);
         ctx.fillRect(x + 34, y + 60, 8, 4);
       } else {
-        ctx.fillRect(x + 20, y + 60, 8, 4);
-        ctx.fillRect(x + 36, y + 60, 8, 4);
+        ctx.fillRect(x + 23, y + 60, 8, 4);
+        ctx.fillRect(x + 35, y + 60, 8, 4);
       }
     };
     

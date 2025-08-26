@@ -228,37 +228,38 @@ export class OverworldScene extends Phaser.Scene {
   }
   
   private createUI() {
-    // Display current zone name
-    this.add.text(16, 16, this.currentMap.displayName, {
+    // Get screen width for right alignment
+    const screenWidth = this.cameras.main.width;
+    
+    // Display current zone name (top right)
+    const zoneText = this.add.text(screenWidth - 16, 16, this.currentMap.displayName, {
       fontSize: '24px',
       fontFamily: 'monospace',
       color: '#ffffff',
       stroke: '#000000',
       strokeThickness: 3
-    }).setScrollFactor(0);
+    }).setOrigin(1, 0).setScrollFactor(0);
     
-    // Display relic shard progress
+    // Display relic shard progress (top right)
     const saveData = GameManager.getInstance().saveSystem.getSaveData();
     const relicShards = saveData?.relicShards || 0;
-    this.add.text(16, 50, `Relic Shards: ${relicShards}/5`, {
+    this.add.text(screenWidth - 16, 50, `Relic Shards: ${relicShards}/5`, {
       fontSize: '18px',
       fontFamily: 'monospace',
       color: '#ffcc00',
       stroke: '#000000',
       strokeThickness: 2
-    }).setScrollFactor(0);
+    }).setOrigin(1, 0).setScrollFactor(0);
     
-    // Show map progression info
-    const progressText = relicShards >= 5 ? 
-      'Ready to face the Demon King!' : 
-      'Collect 5 Relic Shards to face the Demon King';
-    this.add.text(16, 80, progressText, {
+    // Show party info (top right)
+    const partyCount = saveData?.party?.length || 1;
+    this.add.text(screenWidth - 16, 80, `Party: ${partyCount} Spirits`, {
       fontSize: '14px',
       fontFamily: 'monospace',
-      color: relicShards >= 5 ? '#00ff00' : '#aaaaaa',
+      color: '#88ccff',
       stroke: '#000000',
       strokeThickness: 2
-    }).setScrollFactor(0);
+    }).setOrigin(1, 0).setScrollFactor(0);
     
     // Show zone exit hints
     let exitHint = 'Exits: ';
@@ -339,6 +340,38 @@ export class OverworldScene extends Phaser.Scene {
         }
       }
     }
+    
+    // Add visual exit markers (red portals/doors)
+    this.currentMap.exits?.forEach(exit => {
+      const exitX = exit.x * tileSize + tileSize/2;
+      const exitY = exit.y * tileSize + tileSize/2;
+      
+      // Create portal effect
+      const portal = this.add.rectangle(exitX, exitY, tileSize + 8, tileSize + 8, 0xff0000, 0.5);
+      const portalInner = this.add.rectangle(exitX, exitY, tileSize, tileSize, 0xff6666, 0.8);
+      
+      // Add pulsing animation
+      this.tweens.add({
+        targets: [portal, portalInner],
+        scaleX: 1.2,
+        scaleY: 1.2,
+        alpha: 0.3,
+        duration: 1000,
+        yoyo: true,
+        repeat: -1
+      });
+      
+      // Add text label above portal
+      const labelY = exit.y === 0 ? exitY + 30 : exit.y >= this.currentMap.height - 1 ? exitY - 30 : exitY;
+      const toZone = GAME_MAPS[exit.to]?.displayName || exit.to;
+      this.add.text(exitX, labelY, toZone, {
+        fontSize: '12px',
+        fontFamily: 'monospace',
+        color: '#ffffff',
+        stroke: '#000000',
+        strokeThickness: 2
+      }).setOrigin(0.5);
+    });
   }
   
   private transitionToMap(mapName: string, exitX?: number, exitY?: number) {
