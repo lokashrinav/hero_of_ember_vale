@@ -353,9 +353,11 @@ export class OverworldScene extends Phaser.Scene {
         if (index === 0) {
           // Mother sprite
           npc = this.physics.add.sprite(npcData.x * 32, npcData.y * 32, 'mother');
+          npc.setScale(0.9);
         } else if (index === 1) {
           // Father sprite
           npc = this.physics.add.sprite(npcData.x * 32, npcData.y * 32, 'father');
+          npc.setScale(0.9);
         } else {
           // Generic NPC
           npc = this.physics.add.sprite(npcData.x * 32, npcData.y * 32, 'player', 0);
@@ -374,69 +376,102 @@ export class OverworldScene extends Phaser.Scene {
     
     // Add village houses and decorations
     if (this.currentMapName === 'town') {
-      // Main hero's house (cozy cottage style)
-      // House body (wood and plaster)
-      this.add.rectangle(10 * 32, 4.5 * 32, 96, 64, 0xF5DEB3); // Main wall (wheat color)
-      this.add.rectangle(10 * 32, 4.5 * 32, 92, 60, 0xFFE4B5); // Inner wall
+      // Main hero's house - improved cottage style
+      const houseX = 10 * 32;
+      const houseY = 4 * 32;
       
-      // Wooden beams (timber frame style)
-      this.add.rectangle(10 * 32, 3 * 32, 96, 4, 0x654321);
-      this.add.rectangle(10 * 32, 6 * 32, 96, 4, 0x654321);
-      this.add.rectangle(7 * 32, 4.5 * 32, 4, 64, 0x654321);
-      this.add.rectangle(13 * 32, 4.5 * 32, 4, 64, 0x654321);
+      // House foundation
+      this.add.rectangle(houseX, houseY + 32, 110, 8, 0x696969);
       
-      // Thatched roof (village style)
-      this.add.polygon(10 * 32, 2.5 * 32, [0, 24, 60, 24, 30, 0], 0xD2B48C);
-      this.add.polygon(10 * 32, 2.3 * 32, [0, 20, 56, 20, 28, 0], 0xDEB887);
+      // House body - cream colored walls
+      this.add.rectangle(houseX, houseY, 100, 64, 0xFFF8DC);
+      this.add.rectangle(houseX, houseY, 96, 60, 0xFAF0E6);
       
-      // Chimney with smoke
-      this.add.rectangle(11.5 * 32, 2 * 32, 12, 20, 0x8B7355);
-      this.add.rectangle(11.5 * 32, 1.7 * 32, 16, 6, 0x8B7355);
-      this.add.circle(11.5 * 32, 1.5 * 32, 4, 0xC0C0C0, 0.5); // Smoke
-      this.add.circle(11.5 * 32 + 2, 1.3 * 32, 3, 0xC0C0C0, 0.4);
+      // Wooden trim and beams
+      this.add.rectangle(houseX, houseY - 30, 100, 4, 0x8B4513); // Top beam
+      this.add.rectangle(houseX, houseY + 30, 100, 4, 0x8B4513); // Bottom beam
+      this.add.rectangle(houseX - 48, houseY, 4, 64, 0x8B4513); // Left beam
+      this.add.rectangle(houseX + 48, houseY, 4, 64, 0x8B4513); // Right beam
+      this.add.rectangle(houseX, houseY, 4, 60, 0x8B4513); // Center beam
       
-      // Wooden door with handle
-      this.add.rectangle(10 * 32, 5.5 * 32, 20, 32, 0x8B4513);
-      this.add.rectangle(10 * 32, 5.5 * 32, 16, 28, 0xA0522D);
-      this.add.circle(10 * 32 + 6, 5.5 * 32, 2, 0xFFD700);
+      // Beautiful thatched roof
+      this.add.polygon(houseX, houseY - 40, [-60, 20, 60, 20, 0, -15], 0xD2691E);
+      this.add.polygon(houseX, houseY - 42, [-58, 18, 58, 18, 0, -13], 0xDEB887);
+      // Roof detail lines
+      for (let i = -2; i <= 2; i++) {
+        this.add.rectangle(houseX + i * 20, houseY - 35, 2, 25, 0xCD853F);
+      }
       
-      // Windows with shutters
-      this.add.rectangle(8.5 * 32, 4.5 * 32, 24, 20, 0x654321); // Frame
-      this.add.rectangle(8.5 * 32, 4.5 * 32, 20, 16, 0x87CEEB); // Glass
-      this.add.rectangle(8.5 * 32, 4.5 * 32, 20, 2, 0x8B4513); // Cross
-      this.add.rectangle(8.5 * 32, 4.5 * 32, 2, 16, 0x8B4513);
+      // Stone chimney with better smoke
+      this.add.rectangle(houseX + 35, houseY - 35, 16, 30, 0x808080);
+      this.add.rectangle(houseX + 35, houseY - 50, 20, 8, 0x696969);
+      // Animated smoke effect
+      for (let i = 0; i < 3; i++) {
+        this.add.circle(houseX + 35 + i * 3, houseY - 55 - i * 5, 3 + i, 0xE0E0E0, 0.3 - i * 0.1);
+      }
       
-      this.add.rectangle(11.5 * 32, 4.5 * 32, 24, 20, 0x654321);
-      this.add.rectangle(11.5 * 32, 4.5 * 32, 20, 16, 0x87CEEB);
-      this.add.rectangle(11.5 * 32, 4.5 * 32, 20, 2, 0x8B4513);
-      this.add.rectangle(11.5 * 32, 4.5 * 32, 2, 16, 0x8B4513);
+      // Front door - centered and properly sized
+      const doorY = houseY + 15;
+      this.add.rectangle(houseX, doorY, 24, 35, 0x654321); // Door frame
+      this.add.rectangle(houseX, doorY, 20, 32, 0x8B4513); // Door
+      this.add.rectangle(houseX, doorY - 5, 18, 12, 0xA0522D); // Upper panel
+      this.add.rectangle(houseX, doorY + 10, 18, 10, 0xA0522D); // Lower panel
+      this.add.circle(houseX + 7, doorY, 2, 0xFFD700); // Door knob
+      
+      // Windows with improved design
+      // Left window
+      this.add.rectangle(houseX - 25, houseY, 22, 24, 0x8B4513); // Frame
+      this.add.rectangle(houseX - 25, houseY, 18, 20, 0x87CEEB); // Glass
+      this.add.rectangle(houseX - 25, houseY, 18, 2, 0x654321); // Horizontal bar
+      this.add.rectangle(houseX - 25, houseY, 2, 20, 0x654321); // Vertical bar
+      
+      // Right window
+      this.add.rectangle(houseX + 25, houseY, 22, 24, 0x8B4513);
+      this.add.rectangle(houseX + 25, houseY, 18, 20, 0x87CEEB);
+      this.add.rectangle(houseX + 25, houseY, 18, 2, 0x654321);
+      this.add.rectangle(houseX + 25, houseY, 2, 20, 0x654321);
       
       // Flower boxes under windows
-      this.add.rectangle(8.5 * 32, 5.5 * 32, 20, 6, 0x8B4513);
-      this.add.circle(8.5 * 32 - 5, 5.5 * 32 - 2, 2, 0xFF69B4);
-      this.add.circle(8.5 * 32, 5.5 * 32 - 2, 2, 0xFFFF00);
-      this.add.circle(8.5 * 32 + 5, 5.5 * 32 - 2, 2, 0xFF69B4);
+      this.add.rectangle(houseX - 25, houseY + 15, 22, 6, 0x8B4513);
+      this.add.circle(houseX - 30, houseY + 13, 3, 0xFF1493);
+      this.add.circle(houseX - 25, houseY + 13, 3, 0xFFFF00);
+      this.add.circle(houseX - 20, houseY + 13, 3, 0xFF69B4);
       
-      this.add.rectangle(11.5 * 32, 5.5 * 32, 20, 6, 0x8B4513);
-      this.add.circle(11.5 * 32 - 5, 5.5 * 32 - 2, 2, 0xFFFF00);
-      this.add.circle(11.5 * 32, 5.5 * 32 - 2, 2, 0xFF69B4);
-      this.add.circle(11.5 * 32 + 5, 5.5 * 32 - 2, 2, 0xFFFF00);
+      this.add.rectangle(houseX + 25, houseY + 15, 22, 6, 0x8B4513);
+      this.add.circle(houseX + 20, houseY + 13, 3, 0xFFFF00);
+      this.add.circle(houseX + 25, houseY + 13, 3, 0xFF1493);
+      this.add.circle(houseX + 30, houseY + 13, 3, 0xFF69B4);
+      
+      // Path from door
+      for (let i = 0; i < 3; i++) {
+        this.add.rectangle(houseX, houseY + 35 + i * 10, 30 - i * 2, 8, 0xA0A0A0);
+      }
       
       // Add collision for the house
       const houseCollider = this.physics.add.staticGroup();
-      const houseBody = houseCollider.create(10 * 32, 4.5 * 32, undefined);
-      houseBody.setSize(96, 64).setVisible(false).refreshBody();
+      const houseBody = houseCollider.create(houseX, houseY, undefined);
+      houseBody.setSize(100, 70).setVisible(false).refreshBody();
       this.physics.add.collider(this.player.sprite, houseCollider);
       
-      // Village sign post
-      this.add.rectangle(3 * 32, 10 * 32, 4, 24, 0x8B4513);
-      this.add.rectangle(3 * 32, 9 * 32, 32, 16, 0xDEB887);
-      this.add.text(3 * 32, 9 * 32, 'Ember Vale', {
-        fontSize: '8px',
+      // Village sign post - properly attached
+      const signX = 3 * 32;
+      const signY = 9.5 * 32;
+      
+      // Sign post (wooden)
+      this.add.rectangle(signX, signY + 16, 6, 32, 0x654321);
+      this.add.rectangle(signX, signY + 30, 10, 4, 0x654321);
+      
+      // Sign board
+      this.add.rectangle(signX, signY, 40, 20, 0x8B4513);
+      this.add.rectangle(signX, signY, 36, 16, 0xDEB887);
+      
+      // Sign text
+      this.add.text(signX, signY, 'Ember Vale', {
+        fontSize: '9px',
         fontFamily: 'monospace',
         color: '#654321',
-        stroke: '#FFFFFF',
-        strokeThickness: 1
+        stroke: '#000000',
+        strokeThickness: 0.5
       }).setOrigin(0.5);
       
       // Start with dialogue
