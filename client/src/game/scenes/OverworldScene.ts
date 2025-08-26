@@ -704,64 +704,7 @@ export class OverworldScene extends Phaser.Scene {
       }
     }
     
-    // Add visual exit markers (red portals/doors)
-    this.currentMap.exits?.forEach(exit => {
-      // Calculate exact portal position
-      const portalX = exit.x * tileSize + tileSize/2;
-      const portalY = exit.y * tileSize + tileSize/2;
-      
-      console.log(`Exit: ${exit.to}, Grid: (${exit.x}, ${exit.y}), Portal position: (${portalX}, ${portalY})`);
-      
-      // Create portal effect at exact position
-      const portal = this.add.rectangle(portalX, portalY, tileSize + 8, tileSize + 8, 0xff0000, 0.5);
-      const portalInner = this.add.rectangle(portalX, portalY, tileSize, tileSize, 0xff6666, 0.8);
-      
-      // Add pulsing animation
-      this.tweens.add({
-        targets: [portal, portalInner],
-        scaleX: 1.2,
-        scaleY: 1.2,
-        alpha: 0.3,
-        duration: 1000,
-        yoyo: true,
-        repeat: -1
-      });
-      
-      // Get zone name
-      const toZone = GAME_MAPS[exit.to]?.displayName || exit.to;
-      
-      // Calculate text position - exactly above portal
-      const textX = portalX;  // Same X as portal
-      const textY = portalY - 35;  // 35 pixels above portal
-      
-      console.log(`Text: "${toZone}" at position: (${textX}, ${textY})`);
-      
-      // Create background rectangle first
-      const bgRect = this.add.rectangle(textX, textY, 140, 20, 0x000000, 0.8);
-      bgRect.setDepth(99);
-      
-      // Create text at exact position with origin centered
-      const exitLabel = this.add.text(textX, textY, toZone, {
-        fontSize: '14px',
-        fontFamily: 'monospace',
-        color: '#ffffff',
-        stroke: '#000000',
-        strokeThickness: 3,
-        align: 'center'
-      });
-      
-      // CRITICAL: Set origin to center the text at its position
-      exitLabel.setOrigin(0.5, 0.5);
-      exitLabel.setDepth(100);
-      
-      // Add debug crosshair to show exact position
-      const debugCross1 = this.add.line(0, 0, textX - 5, textY, textX + 5, textY, 0x00ff00, 1);
-      const debugCross2 = this.add.line(0, 0, textX, textY - 5, textX, textY + 5, 0x00ff00, 1);
-      debugCross1.setDepth(101);
-      debugCross2.setDepth(101);
-      
-      console.log(`Final text bounds:`, exitLabel.getBounds());
-    });
+    // Exit zones still work for transitions, but no visual markers are shown
   }
   
   private showDemonKingDialogue() {
