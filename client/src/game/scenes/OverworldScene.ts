@@ -159,16 +159,86 @@ export class OverworldScene extends Phaser.Scene {
     // Create dialog system
     this.dialogSystem = new DialogSystem(this);
 
-    // Background music
+    // Stop any battle music
     if (this.sound.get('battle-music')) {
       this.sound.get('battle-music')?.stop();
     }
-    if (!this.sound.get('overworld-music')?.isPlaying) {
-      this.sound.play('overworld-music', { loop: true, volume: 0.3 });
-    }
+    
+    // Play zone-specific background music
+    this.playZoneMusic();
     
     // Create UI elements
     this.createUI();
+  }
+
+  private playZoneMusic() {
+    // Stop all existing music
+    this.sound.stopAll();
+    
+    // Play different music based on zone
+    switch(this.currentMapName) {
+      case 'castle':
+        // Eery, scary music for Demon King's castle
+        // Play the background music with lower pitch and volume for creepy effect
+        const castleMusic = this.sound.add('overworld-music', { 
+          loop: true, 
+          volume: 0.2,
+          rate: 0.7,  // Slower playback for eerie effect
+          detune: -400  // Lower pitch for scary mood
+        });
+        castleMusic.play();
+        break;
+        
+      case 'town':
+        // Kind and fuzzy music for starting town
+        // Play with normal pitch but warmer tone
+        const townMusic = this.sound.add('overworld-music', { 
+          loop: true, 
+          volume: 0.4,
+          rate: 1.0,
+          detune: 50  // Slightly higher for cheerful mood
+        });
+        townMusic.play();
+        break;
+        
+      case 'forest':
+        // Nature sounds for forest
+        const forestMusic = this.sound.add('overworld-music', { 
+          loop: true, 
+          volume: 0.3,
+          rate: 0.9,
+          detune: -100
+        });
+        forestMusic.play();
+        break;
+        
+      case 'cave':
+        // Echo-y cave ambience
+        const caveMusic = this.sound.add('overworld-music', { 
+          loop: true, 
+          volume: 0.25,
+          rate: 0.8,
+          detune: -300
+        });
+        caveMusic.play();
+        break;
+        
+      case 'mountain':
+        // Epic mountain theme
+        const mountainMusic = this.sound.add('overworld-music', { 
+          loop: true, 
+          volume: 0.35,
+          rate: 0.95,
+          detune: -50
+        });
+        mountainMusic.play();
+        break;
+        
+      default:
+        // Default overworld music
+        this.sound.play('overworld-music', { loop: true, volume: 0.3 });
+        break;
+    }
   }
 
   update() {
@@ -611,6 +681,9 @@ export class OverworldScene extends Phaser.Scene {
   }
   
   private transitionToMap(mapName: string, exitX?: number, exitY?: number) {
+    // Stop current zone music
+    this.sound.stopAll();
+    
     // Fade out
     this.cameras.main.fade(500, 0, 0, 0);
     

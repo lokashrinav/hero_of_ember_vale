@@ -41,17 +41,19 @@ function App() {
       height: '100vh', 
       position: 'relative', 
       overflow: 'hidden',
-      background: '#000'
+      background: '#1a1a1a',
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center'
     }}>
-      {/* Phaser Game Container */}
+      {/* Phaser Game Container - Fixed 640x640 square */}
       <div 
         ref={containerRef} 
         style={{ 
-          width: '100%', 
-          height: '100%',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center'
+          width: '640px', 
+          height: '640px',
+          background: '#000',
+          border: '2px solid #333'
         }} 
       />
       
