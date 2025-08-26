@@ -345,53 +345,62 @@ export class OverworldScene extends Phaser.Scene {
   private createNPCs() {
     // Create NPCs for current map
     this.currentMap.npcs?.forEach((npcData, index) => {
-      const npc = this.physics.add.sprite(npcData.x * 32, npcData.y * 32, 'player', 0);
-      npc.setScale(0.8);
+      let npc;
       
-      // Different appearances for different NPCs
+      // Use proper sprites for parents in the starting area
       if (this.currentMapName === 'town') {
         if (index === 0) {
-          // Mother - warm colors
-          npc.setTint(0xFFB6C1); // Light pink tint
+          // Mother sprite
+          npc = this.physics.add.sprite(npcData.x * 32, npcData.y * 32, 'mother');
         } else if (index === 1) {
-          // Father - strong colors  
-          npc.setTint(0x4682B4); // Steel blue tint
+          // Father sprite
+          npc = this.physics.add.sprite(npcData.x * 32, npcData.y * 32, 'father');
         } else {
-          // Treasure chest or other
-          npc.setTint(0x8B4513); // Brown
+          // Generic NPC
+          npc = this.physics.add.sprite(npcData.x * 32, npcData.y * 32, 'player', 0);
+          npc.setTint(0x8B4513);
         }
       } else {
-        npc.setTint(0x8B4513); // Default brown for other NPCs
+        // Generic NPCs in other areas
+        npc = this.physics.add.sprite(npcData.x * 32, npcData.y * 32, 'player', 0);
+        npc.setScale(0.8);
+        npc.setTint(0x8B4513);
       }
       
       npc.setData('dialog', npcData.dialog);
       this.npcs.add(npc);
     });
     
-    // Add some furniture sprites to make it feel like home
+    // Add house visual in the background
     if (this.currentMapName === 'town') {
-      // Add a table
-      this.add.rectangle(10 * 32, 4 * 32, 64, 32, 0x8B4513);
-      this.add.rectangle(10 * 32, 4 * 32, 60, 28, 0xA0522D);
+      // House is visible but not enterable
+      // Roof
+      this.add.polygon(10 * 32, 3 * 32, [0, 20, 80, 20, 40, 0], 0x8B0000);
       
-      // Add beds
-      this.add.rectangle(3 * 32, 2 * 32, 48, 64, 0x8B4513);
-      this.add.rectangle(3 * 32, 2 * 32, 44, 60, 0xFFFFFF);
+      // Chimney
+      this.add.rectangle(12 * 32, 2.5 * 32, 16, 24, 0x654321);
+      this.add.rectangle(12 * 32, 2 * 32, 20, 8, 0x654321);
       
-      this.add.rectangle(17 * 32, 2 * 32, 48, 64, 0x8B4513);
-      this.add.rectangle(17 * 32, 2 * 32, 44, 60, 0xFFFFFF);
+      // Door (decorative, can't enter)
+      this.add.rectangle(10 * 32, 5.5 * 32, 24, 32, 0x654321);
+      this.add.circle(10 * 32 + 8, 5.5 * 32, 2, 0xFFD700);
       
-      // Add a fireplace
-      this.add.rectangle(10 * 32, 1.5 * 32, 48, 32, 0x696969);
-      this.add.rectangle(10 * 32, 1.5 * 32, 40, 24, 0xFF4500);
+      // Windows
+      this.add.rectangle(8 * 32, 4.5 * 32, 20, 20, 0x87CEEB);
+      this.add.rectangle(8 * 32, 4.5 * 32, 18, 2, 0x654321);
+      this.add.rectangle(8 * 32, 4.5 * 32, 2, 18, 0x654321);
       
-      // Add home text
-      this.add.text(10 * 32, 32, 'HOME SWEET HOME', {
-        fontSize: '12px',
+      this.add.rectangle(12 * 32, 4.5 * 32, 20, 20, 0x87CEEB);
+      this.add.rectangle(12 * 32, 4.5 * 32, 18, 2, 0x654321);
+      this.add.rectangle(12 * 32, 4.5 * 32, 2, 18, 0x654321);
+      
+      // Add home sign
+      this.add.text(10 * 32, 6.5 * 32, "Hero's Home", {
+        fontSize: '10px',
         fontFamily: 'monospace',
-        color: '#8B4513',
+        color: '#FFFFFF',
         stroke: '#000000',
-        strokeThickness: 1
+        strokeThickness: 2
       }).setOrigin(0.5);
     }
   }

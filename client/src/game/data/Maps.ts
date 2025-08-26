@@ -17,24 +17,24 @@ export interface MapZone {
 export const GAME_MAPS: { [key: string]: MapZone } = {
   town: {
     name: 'town',
-    displayName: "Hero's Home",
+    displayName: "Outside Hero's Home",
     width: 20,
     height: 15,
     tileData: [
       [3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],
-      [3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3],
-      [3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3],
-      [3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3],
-      [3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3],
-      [3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3],
-      [3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3],
-      [3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3],
-      [3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3],
-      [3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3],
-      [3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3],
-      [3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3],
-      [3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3],
-      [3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3],
+      [3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3],
+      [3,0,0,0,0,3,3,3,3,3,3,3,3,3,3,0,0,0,0,3],
+      [3,0,0,0,0,3,4,4,4,4,4,4,4,4,3,0,0,0,0,3],
+      [3,0,0,0,0,3,4,4,4,3,3,4,4,4,3,0,0,0,0,3],
+      [3,0,0,0,0,3,4,4,4,4,4,4,4,4,3,0,0,0,0,3],
+      [3,0,0,0,0,3,3,3,3,3,3,3,3,3,3,0,0,0,0,3],
+      [3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3],
+      [3,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,3],
+      [3,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,3],
+      [3,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,3],
+      [3,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,3],
+      [3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3],
+      [3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3],
       [3,3,3,3,3,3,3,3,1,1,1,1,3,3,3,3,3,3,3,3]
     ],
     exits: [
@@ -42,46 +42,41 @@ export const GAME_MAPS: { [key: string]: MapZone } = {
     ],
     npcs: [
       {
-        x: 6,
-        y: 6,
+        x: 8,
+        y: 8,
         dialog: [
           "MOTHER: Oh my dear boy... I can't believe this day has come.",
           "MOTHER: It seems like just yesterday you were playing with wooden swords in the yard.",
           "MOTHER: I know you're destined for great things, but please...",
           "MOTHER: Promise me you'll be careful out there.",
+          "HERO: Don't worry, Mother. I will be careful.",
           "MOTHER: The world can be dangerous, but I believe in you.",
-          "MOTHER: Your father and I are so proud of the hero you've become.",
           "MOTHER: Here, take this lunch I packed. It's your favorite!",
+          "HERO: Thank you, Mother. Your cooking will give me strength.",
           "MOTHER: Remember, no matter how far you go, this will always be your home.",
           "MOTHER: We'll be waiting for you to return... victorious and safe.",
-          "*She hugs you tightly, trying not to cry*"
+          "*She hugs you tightly, trying not to cry*",
+          "HERO: I promise I'll come back. I will save everyone of Ember Vale!"
         ]
       },
       {
-        x: 14,
-        y: 6,
+        x: 12,
+        y: 8,
         dialog: [
           "FATHER: Son... the time has come for you to fulfill your destiny.",
           "FATHER: I was an adventurer once, before I met your mother.",
           "FATHER: I never made it to face the Demon King, but you...",
           "FATHER: You have something special. I can see it in your eyes.",
+          "HERO: Father, I won't let you down.",
           "FATHER: The same fire that burns in every true hero.",
           "FATHER: Your sword is sharp, your spirit is strong.",
           "FATHER: Remember what I taught you - courage isn't the absence of fear.",
           "FATHER: It's acting despite the fear. Be brave, my son.",
+          "HERO: I will remember your teachings, Father.",
           "FATHER: Make us proud. Save Ember Vale. Save everyone.",
+          "HERO: I will save everyone of Ember Vale! This I swear!",
           "FATHER: And when it's all over... come back home to us.",
           "*He places a firm hand on your shoulder and nods with pride*"
-        ]
-      },
-      {
-        x: 10,
-        y: 10,
-        dialog: [
-          "This is your family's treasure chest.",
-          "Your father kept his old adventuring gear here.",
-          "Most of it is too worn to use now...",
-          "But the memories remain."
         ]
       }
     ]

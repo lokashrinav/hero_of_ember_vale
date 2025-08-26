@@ -8,6 +8,7 @@ export class BootScene extends Phaser.Scene {
   preload() {
     // Create sprites first
     this.createPlayerSprite();
+    this.createParentSprites();
     this.createSpiritsSprite();
     this.createEnemiesSprite();
     this.createTilesetImage();
@@ -213,6 +214,117 @@ export class BootScene extends Phaser.Scene {
     
     // Load as spritesheet
     this.load.spritesheet('player', canvas.toDataURL(), { frameWidth: 64, frameHeight: 64 });
+  }
+
+  private createParentSprites() {
+    // Create mother sprite
+    const motherCanvas = document.createElement('canvas');
+    motherCanvas.width = 64;
+    motherCanvas.height = 64;
+    const motherCtx = motherCanvas.getContext('2d')!;
+    
+    // Mother sprite
+    // Dress (long purple/pink dress)
+    motherCtx.fillStyle = '#9B59B6';
+    motherCtx.fillRect(20, 32, 24, 24);
+    motherCtx.fillRect(18, 56, 28, 6);
+    
+    // Dress details
+    motherCtx.fillStyle = '#8E44AD';
+    motherCtx.fillRect(20, 40, 24, 2);
+    motherCtx.fillRect(22, 50, 20, 2);
+    
+    // Apron
+    motherCtx.fillStyle = '#FFFFFF';
+    motherCtx.fillRect(24, 36, 16, 14);
+    motherCtx.fillStyle = '#F0F0F0';
+    motherCtx.fillRect(26, 38, 12, 2);
+    
+    // Arms
+    motherCtx.fillStyle = '#FFDBAC';
+    motherCtx.fillRect(18, 34, 4, 10);
+    motherCtx.fillRect(42, 34, 4, 10);
+    
+    // Head/Face
+    motherCtx.fillStyle = '#FFDBAC';
+    motherCtx.fillRect(24, 16, 16, 16);
+    
+    // Hair (brown, tied up)
+    motherCtx.fillStyle = '#8B4513';
+    motherCtx.fillRect(22, 14, 20, 4);
+    motherCtx.fillRect(24, 12, 16, 4);
+    motherCtx.fillRect(26, 10, 12, 4);
+    motherCtx.fillRect(24, 18, 16, 2);
+    
+    // Hair bun
+    motherCtx.fillStyle = '#8B4513';
+    motherCtx.fillRect(28, 8, 8, 8);
+    
+    // Eyes
+    motherCtx.fillStyle = '#000000';
+    motherCtx.fillRect(28, 22, 2, 2);
+    motherCtx.fillRect(34, 22, 2, 2);
+    
+    // Smile
+    motherCtx.fillStyle = '#000000';
+    motherCtx.fillRect(30, 26, 4, 1);
+    
+    this.load.texture('mother', motherCanvas.toDataURL());
+    
+    // Create father sprite
+    const fatherCanvas = document.createElement('canvas');
+    fatherCanvas.width = 64;
+    fatherCanvas.height = 64;
+    const fatherCtx = fatherCanvas.getContext('2d')!;
+    
+    // Father sprite
+    // Body (brown tunic/shirt)
+    fatherCtx.fillStyle = '#8B4513';
+    fatherCtx.fillRect(22, 32, 20, 16);
+    fatherCtx.fillRect(20, 30, 24, 4);
+    
+    // Pants (dark blue)
+    fatherCtx.fillStyle = '#2C3E50';
+    fatherCtx.fillRect(24, 48, 16, 12);
+    fatherCtx.fillRect(22, 48, 4, 10);
+    fatherCtx.fillRect(38, 48, 4, 10);
+    
+    // Belt
+    fatherCtx.fillStyle = '#654321';
+    fatherCtx.fillRect(22, 46, 20, 3);
+    fatherCtx.fillStyle = '#FFD700';
+    fatherCtx.fillRect(30, 46, 4, 3);
+    
+    // Arms (strong arms)
+    fatherCtx.fillStyle = '#FFDBAC';
+    fatherCtx.fillRect(16, 32, 6, 12);
+    fatherCtx.fillRect(42, 32, 6, 12);
+    
+    // Head/Face
+    fatherCtx.fillStyle = '#FFDBAC';
+    fatherCtx.fillRect(24, 16, 16, 16);
+    
+    // Hair (dark brown/gray, short)
+    fatherCtx.fillStyle = '#4A4A4A';
+    fatherCtx.fillRect(22, 14, 20, 6);
+    fatherCtx.fillRect(24, 12, 16, 4);
+    
+    // Beard
+    fatherCtx.fillStyle = '#4A4A4A';
+    fatherCtx.fillRect(26, 28, 12, 4);
+    fatherCtx.fillRect(28, 30, 8, 2);
+    
+    // Eyes
+    fatherCtx.fillStyle = '#000000';
+    fatherCtx.fillRect(28, 22, 2, 2);
+    fatherCtx.fillRect(34, 22, 2, 2);
+    
+    // Eyebrows (thick)
+    fatherCtx.fillStyle = '#4A4A4A';
+    fatherCtx.fillRect(27, 20, 4, 1);
+    fatherCtx.fillRect(33, 20, 4, 1);
+    
+    this.load.texture('father', fatherCanvas.toDataURL());
   }
 
   private createSpiritsSprite() {
