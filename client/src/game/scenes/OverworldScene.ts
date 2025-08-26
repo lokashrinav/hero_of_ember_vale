@@ -6,6 +6,7 @@ import { GameManager } from '../GameManager';
 import { DialogSystem } from '../systems/DialogSystem';
 import { SPIRITS_DATA, ENEMIES_DATA } from '../data/GameData';
 import { GAME_MAPS, MapZone } from '../data/Maps';
+import { getVillageAudio } from '../audio/VillageAudio';
 
 export class OverworldScene extends Phaser.Scene {
   private player!: Player;
@@ -175,6 +176,9 @@ export class OverworldScene extends Phaser.Scene {
     // Stop all existing music
     this.sound.stopAll();
     
+    // Stop village audio if leaving town
+    getVillageAudio().stop();
+    
     // Play different music based on zone
     switch(this.currentMapName) {
       case 'castle':
@@ -190,50 +194,8 @@ export class OverworldScene extends Phaser.Scene {
         break;
         
       case 'town':
-        // Village ambience sounds for starting town
-        // Layer multiple sound effects to create village atmosphere
-        
-        // Base village music - warm and cheerful
-        const townMusic = this.sound.add('overworld-music', { 
-          loop: true, 
-          volume: 0.25,
-          rate: 1.1,  // Slightly faster for upbeat feel
-          detune: 100  // Higher pitch for cheerful mood
-        });
-        townMusic.play();
-        
-        // Add periodic "activity" sounds using the hit sound as footsteps/activity
-        this.time.addEvent({
-          delay: 3000 + Math.random() * 2000,
-          callback: () => {
-            if (this.currentMapName === 'town') {
-              // Play hit sound as village activity (hammering, footsteps, etc)
-              const activitySound = this.sound.add('hit-sound', { 
-                volume: 0.1,
-                rate: 0.5 + Math.random() * 0.5,  // Vary pitch for different activities
-                detune: -200 + Math.random() * 400
-              });
-              activitySound.play();
-            }
-          },
-          repeat: -1
-        });
-        
-        // Add occasional success sound as village bells/chimes
-        this.time.addEvent({
-          delay: 8000 + Math.random() * 4000,
-          callback: () => {
-            if (this.currentMapName === 'town') {
-              const bellSound = this.sound.add('success-sound', { 
-                volume: 0.08,
-                rate: 0.8,
-                detune: 200  // Higher pitch for bell-like quality
-              });
-              bellSound.play();
-            }
-          },
-          repeat: -1
-        });
+        // Stop regular music and use custom village audio generator
+        getVillageAudio().start();
         break;
         
       case 'forest':
