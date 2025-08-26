@@ -6,7 +6,7 @@ import { GameManager } from '../GameManager';
 import { DialogSystem } from '../systems/DialogSystem';
 import { SPIRITS_DATA, ENEMIES_DATA } from '../data/GameData';
 import { GAME_MAPS, MapZone } from '../data/Maps';
-import { getAnimeVillageMusic } from '../audio/AnimeVillageMusic';
+import { getWarmVillageMusic } from '../audio/WarmVillageMusic';
 
 export class OverworldScene extends Phaser.Scene {
   private player!: Player;
@@ -178,7 +178,7 @@ export class OverworldScene extends Phaser.Scene {
     this.sound.stopAll();
     
     // Stop village audio if leaving town
-    getAnimeVillageMusic().stop();
+    getWarmVillageMusic().stop();
     
     // Play different music based on zone
     switch(this.currentMapName) {
@@ -195,8 +195,8 @@ export class OverworldScene extends Phaser.Scene {
         break;
         
       case 'town':
-        // Stop regular music and use anime-style village music
-        getAnimeVillageMusic().start();
+        // Play warm classic RPG village music
+        getWarmVillageMusic().start();
         break;
         
       case 'forest':
