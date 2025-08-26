@@ -399,20 +399,6 @@ export class OverworldScene extends Phaser.Scene {
         this.add.rectangle(houseX + 30, houseY - 25 + i * 8, 12, 1, 0x8B0000);
       }
       
-      // Beautiful red tiled roof (properly aligned)
-      const roofY = houseY - 35;  // Sits right on top of the house
-      this.add.polygon(houseX, roofY, [-45, 0, 45, 0, 0, -25], 0x8B0000);
-      this.add.polygon(houseX, roofY - 2, [-43, 0, 43, 0, 0, -23], 0xA52A2A);
-      
-      // Roof tiles pattern
-      for (let row = 0; row < 3; row++) {
-        for (let col = -2; col <= 2; col++) {
-          this.add.rectangle(houseX + col * 15, roofY - 10 - row * 6, 12, 5, row % 2 === 0 ? 0x8B0000 : 0xA52A2A);
-        }
-      }
-      
-      // Roof bottom edge (where it meets the wall)
-      this.add.rectangle(houseX, houseY - 35, 90, 3, 0x654321);
       
       // Smoke effect from chimney
       for (let i = 0; i < 4; i++) {
