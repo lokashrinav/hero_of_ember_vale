@@ -31,7 +31,7 @@ export class GameManager extends Phaser.Events.EventEmitter {
 
     const config: Phaser.Types.Core.GameConfig = {
       type: Phaser.AUTO,
-      width: 960,
+      width: 640,
       height: 640,
       parent: container,
       backgroundColor: '#2c3e50',
