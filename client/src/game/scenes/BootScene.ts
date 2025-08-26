@@ -49,6 +49,7 @@ export class BootScene extends Phaser.Scene {
     this.load.audio('victory-music', ['/sounds/success.mp3']);
     this.load.audio('hit-sound', ['/sounds/hit.mp3']);
     this.load.audio('success-sound', ['/sounds/success.mp3']);
+    this.load.audio('village-ambience', ['/sounds/background.mp3']); // Will be modified for village
     
     // Skip tilemap for now
     // this.load.tilemapTiledJSON('overworld', '/assets/maps/overworld.json');
