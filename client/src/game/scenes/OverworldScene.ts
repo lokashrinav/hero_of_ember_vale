@@ -311,13 +311,17 @@ export class OverworldScene extends Phaser.Scene {
         // Create Demon King sitting on throne (properly aligned)
         this.demonKing = this.physics.add.sprite(
           bossX, 
-          bossY - 5,  // Better alignment on throne
+          bossY,  // Align to actual boss position
           'enemies', 
           5  // Use the new demon king sprite at index 5
         );
         this.demonKing.setScale(2.8);  // Slightly larger and imposing
         this.demonKing.setData('isDemonKing', true);
         this.demonKing.setImmovable(true);  // Don't move when player touches
+        
+        // Debug - show the detection zone visually
+        const debugZone = this.add.rectangle(bossX, bossY, 160, 160, 0xff0000, 0.1);
+        debugZone.setStrokeStyle(2, 0xff0000, 0.3);
         
         // Add title above throne
         this.add.text(bossX, bossY - 70, 'DEMON KING', {
@@ -382,14 +386,19 @@ export class OverworldScene extends Phaser.Scene {
       // Create a larger trigger zone around the Demon King
       const triggerZone = this.add.zone(
         this.demonKing.x, 
-        this.demonKing.y, 
-        128, 
-        128
+        this.demonKing.y + 40,  // Move zone down to better detect player approach
+        200,  // Wider detection area
+        160   // Taller detection area
       );
       this.physics.world.enable(triggerZone);
       
+      // Make the zone body static so it doesn't move
+      const zoneBody = triggerZone.body as Phaser.Physics.Arcade.Body;
+      zoneBody.setImmovable(true);
+      
       this.physics.add.overlap(this.player.sprite, triggerZone, () => {
         if (!this.isDialogueActive) {
+          console.log('Demon King dialogue triggered!');  // Debug log
           this.showDemonKingDialogue();
         }
       });
