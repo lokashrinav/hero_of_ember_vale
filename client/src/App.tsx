@@ -13,11 +13,12 @@ function App() {
   const { phase } = useGame();
   const [gameState, setGameState] = useState<string>('menu');
   const [showBattleUI, setShowBattleUI] = useState(false);
+  const [gameKey, setGameKey] = useState(Date.now());
 
   useEffect(() => {
     if (!containerRef.current || gameRef.current) return;
 
-    // Initialize Phaser game
+    // Initialize Phaser game with new square dimensions
     gameRef.current = GameManager.getInstance().init(containerRef.current);
     
     // Listen for game state changes
@@ -32,7 +33,7 @@ function App() {
         gameRef.current = null;
       }
     };
-  }, []);
+  }, [gameKey]);
 
   return (
     <div style={{ 
@@ -48,7 +49,9 @@ function App() {
         style={{ 
           width: '100%', 
           height: '100%',
-          display: 'block'
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center'
         }} 
       />
       
