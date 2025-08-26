@@ -724,15 +724,34 @@ export class OverworldScene extends Phaser.Scene {
         repeat: -1
       });
       
-      // Add text label above portal
-      const labelY = exit.y === 0 ? exitY + 30 : exit.y >= this.currentMap.height - 1 ? exitY - 30 : exitY;
+      // Add text label positioned properly relative to portal
+      let labelY: number;
+      if (exit.y === 0) {
+        // North exit - label below portal
+        labelY = exitY + 25;
+      } else if (exit.y >= this.currentMap.height - 1) {
+        // South exit - label above portal  
+        labelY = exitY - 25;
+      } else if (exit.x === 0) {
+        // West exit - label to the right
+        labelY = exitY;
+      } else if (exit.x >= this.currentMap.width - 1) {
+        // East exit - label to the left
+        labelY = exitY;
+      } else {
+        // Center exit - label above
+        labelY = exitY - 25;
+      }
+      
       const toZone = GAME_MAPS[exit.to]?.displayName || exit.to;
       this.add.text(exitX, labelY, toZone, {
-        fontSize: '12px',
+        fontSize: '14px',
         fontFamily: 'monospace',
         color: '#ffffff',
         stroke: '#000000',
-        strokeThickness: 2
+        strokeThickness: 3,
+        backgroundColor: '#000000',
+        padding: { x: 4, y: 2 }
       }).setOrigin(0.5);
     });
   }
