@@ -81,6 +81,44 @@ export class OverworldScene extends Phaser.Scene {
     // Setup input
     this.cursors = this.input.keyboard?.createCursorKeys()!;
     this.wasd = this.input.keyboard?.addKeys('W,S,A,D')!;
+    
+    // Cheat code: Press G to get 5 relic shards instantly
+    this.input.keyboard?.on('keydown-G', () => {
+      const saveData = GameManager.getInstance().saveSystem.getSaveData();
+      if (saveData) {
+        saveData.relicShards = 5;
+        GameManager.getInstance().saveSystem.updateSave({ relicShards: 5 });
+        GameManager.getInstance().saveSystem.saveGame();
+        
+        // Show notification
+        const cheatText = this.add.text(
+          this.cameras.main.width / 2, 
+          100, 
+          'CHEAT: 5 Relic Shards Granted!', 
+          {
+            fontSize: '24px',
+            fontFamily: 'monospace',
+            color: '#00ff00',
+            stroke: '#000000',
+            strokeThickness: 3
+          }
+        ).setOrigin(0.5).setScrollFactor(0);
+        
+        // Fade out after 2 seconds
+        this.tweens.add({
+          targets: cheatText,
+          alpha: 0,
+          duration: 500,
+          delay: 1500,
+          onComplete: () => cheatText.destroy()
+        });
+        
+        // Restart scene to show Demon King
+        this.time.delayedCall(2000, () => {
+          this.scene.restart();
+        });
+      }
+    });
 
     // Setup camera
     this.cameras.main.setBounds(0, 0, this.tilemap.widthInPixels, this.tilemap.heightInPixels);
