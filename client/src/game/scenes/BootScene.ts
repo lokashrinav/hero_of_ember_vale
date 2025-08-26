@@ -77,36 +77,54 @@ export class BootScene extends Phaser.Scene {
   }
 
   private createPlayerSprite() {
-    // Create a 64x64 pixel art spritesheet with 4 frames for the player character (Pokemon trainer style)
+    // Create a 64x64 pixel art spritesheet with 4 frames for the legendary hero
     const canvas = document.createElement('canvas');
     canvas.width = 256; // 4 frames x 64px
     canvas.height = 256; // 4 directions x 64px
     const ctx = canvas.getContext('2d')!;
     
-    // Function to draw a simple trainer sprite
-    const drawTrainer = (x: number, y: number, frame: number) => {
-      // Body (red jacket)
-      ctx.fillStyle = '#FF4444';
+    // Function to draw a legendary hero sprite
+    const drawHero = (x: number, y: number, frame: number, direction: number) => {
+      // Cape (flowing red cape)
+      ctx.fillStyle = '#DC143C';
+      if (direction === 0) { // Facing down
+        ctx.fillRect(x + 18, y + 30, 28, 25);
+      } else if (direction === 1) { // Facing up
+        // Cape hidden behind body
+      } else { // Facing left/right
+        ctx.fillRect(x + 16, y + 30, 20, 25);
+      }
+      
+      // Body (white tunic/armor)
+      ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(x + 20, y + 32, 24, 20);
       
-      // Pants (blue jeans)
-      ctx.fillStyle = '#4444FF';
-      ctx.fillRect(x + 20, y + 52, 24, 12);
+      // Belt (brown)
+      ctx.fillStyle = '#8B4513';
+      ctx.fillRect(x + 20, y + 44, 24, 4);
+      
+      // Pants (white)
+      ctx.fillStyle = '#F5F5F5';
+      ctx.fillRect(x + 20, y + 48, 24, 12);
       
       // Head
       ctx.fillStyle = '#FFDBAC';
       ctx.fillRect(x + 24, y + 20, 16, 16);
       
-      // Hair (brown)
-      ctx.fillStyle = '#8B4513';
-      ctx.fillRect(x + 24, y + 20, 16, 8);
+      // Hair (blonde/golden)
+      ctx.fillStyle = '#FFD700';
+      ctx.fillRect(x + 24, y + 20, 16, 10);
+      // Spiky hair details
+      ctx.fillRect(x + 22, y + 18, 4, 4);
+      ctx.fillRect(x + 38, y + 18, 4, 4);
+      ctx.fillRect(x + 26, y + 16, 12, 4);
       
-      // Hat (red cap)
-      ctx.fillStyle = '#FF0000';
-      ctx.fillRect(x + 22, y + 16, 20, 8);
-      ctx.fillRect(x + 20, y + 20, 24, 4);
+      // Eyes (blue dots)
+      ctx.fillStyle = '#0000FF';
+      ctx.fillRect(x + 28, y + 26, 2, 2);
+      ctx.fillRect(x + 34, y + 26, 2, 2);
       
-      // Arms
+      // Arms (skin tone)
       ctx.fillStyle = '#FFDBAC';
       if (frame % 2 === 0) {
         ctx.fillRect(x + 16, y + 36, 4, 12);
@@ -116,8 +134,22 @@ export class BootScene extends Phaser.Scene {
         ctx.fillRect(x + 44, y + 34, 4, 12);
       }
       
-      // Feet
-      ctx.fillStyle = '#333333';
+      // Sword (silver blade with gold hilt)
+      if (direction !== 1) { // Don't show sword when facing up
+        ctx.fillStyle = '#FFD700'; // Gold hilt
+        if (direction === 0 || direction === 2 || direction === 3) {
+          ctx.fillRect(x + 46, y + 38, 4, 8);
+          // Blade
+          ctx.fillStyle = '#C0C0C0';
+          ctx.fillRect(x + 47, y + 20, 2, 18);
+          // Blade shine
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(x + 47, y + 22, 1, 12);
+        }
+      }
+      
+      // Boots (brown)
+      ctx.fillStyle = '#654321';
       if (frame % 2 === 0) {
         ctx.fillRect(x + 22, y + 60, 8, 4);
         ctx.fillRect(x + 34, y + 60, 8, 4);
@@ -130,7 +162,7 @@ export class BootScene extends Phaser.Scene {
     // Draw 4 frames for each direction (down, up, left, right)
     for (let dir = 0; dir < 4; dir++) {
       for (let frame = 0; frame < 4; frame++) {
-        drawTrainer(frame * 64, dir * 64, frame);
+        drawHero(frame * 64, dir * 64, frame, dir);
       }
     }
     
@@ -336,6 +368,27 @@ export class BootScene extends Phaser.Scene {
       key: 'player-walk-right',
       frames: this.anims.generateFrameNumbers('player', { start: 12, end: 15 }),
       frameRate: 8,
+      repeat: -1
+    });
+
+    this.anims.create({
+      key: 'player-idle-up',
+      frames: this.anims.generateFrameNumbers('player', { start: 4, end: 4 }),
+      frameRate: 1,
+      repeat: -1
+    });
+
+    this.anims.create({
+      key: 'player-idle-left',
+      frames: this.anims.generateFrameNumbers('player', { start: 8, end: 8 }),
+      frameRate: 1,
+      repeat: -1
+    });
+
+    this.anims.create({
+      key: 'player-idle-right',
+      frames: this.anims.generateFrameNumbers('player', { start: 12, end: 12 }),
+      frameRate: 1,
       repeat: -1
     });
 
