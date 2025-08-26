@@ -547,12 +547,29 @@ export class BootScene extends Phaser.Scene {
     canvas.height = 256;
     const ctx = canvas.getContext('2d')!;
     
-    // Grass tile
-    ctx.fillStyle = '#228B22';
+    // Grass tile with proper texture
+    ctx.fillStyle = '#4CAF50';
     ctx.fillRect(0, 0, 32, 32);
-    ctx.fillStyle = '#32CD32';
+    // Add darker grass patches
+    ctx.fillStyle = '#388E3C';
+    for (let i = 0; i < 12; i++) {
+      const x = Math.random() * 30;
+      const y = Math.random() * 30;
+      ctx.fillRect(x, y, 2, 3);
+    }
+    // Add lighter grass highlights
+    ctx.fillStyle = '#66BB6A';
     for (let i = 0; i < 8; i++) {
-      ctx.fillRect(Math.random() * 28, Math.random() * 28, 4, 4);
+      const x = Math.random() * 30;
+      const y = Math.random() * 30;
+      ctx.fillRect(x, y, 1, 2);
+    }
+    // Add tiny flowers
+    ctx.fillStyle = '#FFF59D';
+    for (let i = 0; i < 3; i++) {
+      const x = Math.random() * 30;
+      const y = Math.random() * 30;
+      ctx.fillRect(x, y, 1, 1);
     }
     
     // Stone path

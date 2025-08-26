@@ -6,7 +6,7 @@ import { GameManager } from '../GameManager';
 import { DialogSystem } from '../systems/DialogSystem';
 import { SPIRITS_DATA, ENEMIES_DATA } from '../data/GameData';
 import { GAME_MAPS, MapZone } from '../data/Maps';
-import { getVillageAudio } from '../audio/VillageAudio';
+import { getAnimeVillageMusic } from '../audio/AnimeVillageMusic';
 
 export class OverworldScene extends Phaser.Scene {
   private player!: Player;
@@ -22,6 +22,7 @@ export class OverworldScene extends Phaser.Scene {
   private tileSprites!: Phaser.GameObjects.Group;
   private demonKing?: Phaser.Physics.Arcade.Sprite;
   private isDialogueActive = false;
+  private hasShownInitialDialogue = false;
 
   constructor() {
     super({ key: 'OverworldScene' });
@@ -177,7 +178,7 @@ export class OverworldScene extends Phaser.Scene {
     this.sound.stopAll();
     
     // Stop village audio if leaving town
-    getVillageAudio().stop();
+    getAnimeVillageMusic().stop();
     
     // Play different music based on zone
     switch(this.currentMapName) {
@@ -194,8 +195,8 @@ export class OverworldScene extends Phaser.Scene {
         break;
         
       case 'town':
-        // Stop regular music and use custom village audio generator
-        getVillageAudio().start();
+        // Stop regular music and use anime-style village music
+        getAnimeVillageMusic().start();
         break;
         
       case 'forest':
@@ -371,45 +372,94 @@ export class OverworldScene extends Phaser.Scene {
       this.npcs.add(npc);
     });
     
-    // Add house visual in the background
+    // Add village houses and decorations
     if (this.currentMapName === 'town') {
-      // House is visible but not enterable
-      // Roof
-      this.add.polygon(10 * 32, 3 * 32, [0, 20, 80, 20, 40, 0], 0x8B0000);
+      // Main hero's house (cozy cottage style)
+      // House body (wood and plaster)
+      this.add.rectangle(10 * 32, 4.5 * 32, 96, 64, 0xF5DEB3); // Main wall (wheat color)
+      this.add.rectangle(10 * 32, 4.5 * 32, 92, 60, 0xFFE4B5); // Inner wall
       
-      // Chimney
-      this.add.rectangle(12 * 32, 2.5 * 32, 16, 24, 0x654321);
-      this.add.rectangle(12 * 32, 2 * 32, 20, 8, 0x654321);
+      // Wooden beams (timber frame style)
+      this.add.rectangle(10 * 32, 3 * 32, 96, 4, 0x654321);
+      this.add.rectangle(10 * 32, 6 * 32, 96, 4, 0x654321);
+      this.add.rectangle(7 * 32, 4.5 * 32, 4, 64, 0x654321);
+      this.add.rectangle(13 * 32, 4.5 * 32, 4, 64, 0x654321);
       
-      // Door (decorative, can't enter)
-      this.add.rectangle(10 * 32, 5.5 * 32, 24, 32, 0x654321);
-      this.add.circle(10 * 32 + 8, 5.5 * 32, 2, 0xFFD700);
+      // Thatched roof (village style)
+      this.add.polygon(10 * 32, 2.5 * 32, [0, 24, 60, 24, 30, 0], 0xD2B48C);
+      this.add.polygon(10 * 32, 2.3 * 32, [0, 20, 56, 20, 28, 0], 0xDEB887);
       
-      // Windows
-      this.add.rectangle(8 * 32, 4.5 * 32, 20, 20, 0x87CEEB);
-      this.add.rectangle(8 * 32, 4.5 * 32, 18, 2, 0x654321);
-      this.add.rectangle(8 * 32, 4.5 * 32, 2, 18, 0x654321);
+      // Chimney with smoke
+      this.add.rectangle(11.5 * 32, 2 * 32, 12, 20, 0x8B7355);
+      this.add.rectangle(11.5 * 32, 1.7 * 32, 16, 6, 0x8B7355);
+      this.add.circle(11.5 * 32, 1.5 * 32, 4, 0xC0C0C0, 0.5); // Smoke
+      this.add.circle(11.5 * 32 + 2, 1.3 * 32, 3, 0xC0C0C0, 0.4);
       
-      this.add.rectangle(12 * 32, 4.5 * 32, 20, 20, 0x87CEEB);
-      this.add.rectangle(12 * 32, 4.5 * 32, 18, 2, 0x654321);
-      this.add.rectangle(12 * 32, 4.5 * 32, 2, 18, 0x654321);
+      // Wooden door with handle
+      this.add.rectangle(10 * 32, 5.5 * 32, 20, 32, 0x8B4513);
+      this.add.rectangle(10 * 32, 5.5 * 32, 16, 28, 0xA0522D);
+      this.add.circle(10 * 32 + 6, 5.5 * 32, 2, 0xFFD700);
       
-      // Add home sign
-      this.add.text(10 * 32, 6.5 * 32, "Hero's Home", {
-        fontSize: '10px',
+      // Windows with shutters
+      this.add.rectangle(8.5 * 32, 4.5 * 32, 24, 20, 0x654321); // Frame
+      this.add.rectangle(8.5 * 32, 4.5 * 32, 20, 16, 0x87CEEB); // Glass
+      this.add.rectangle(8.5 * 32, 4.5 * 32, 20, 2, 0x8B4513); // Cross
+      this.add.rectangle(8.5 * 32, 4.5 * 32, 2, 16, 0x8B4513);
+      
+      this.add.rectangle(11.5 * 32, 4.5 * 32, 24, 20, 0x654321);
+      this.add.rectangle(11.5 * 32, 4.5 * 32, 20, 16, 0x87CEEB);
+      this.add.rectangle(11.5 * 32, 4.5 * 32, 20, 2, 0x8B4513);
+      this.add.rectangle(11.5 * 32, 4.5 * 32, 2, 16, 0x8B4513);
+      
+      // Flower boxes under windows
+      this.add.rectangle(8.5 * 32, 5.5 * 32, 20, 6, 0x8B4513);
+      this.add.circle(8.5 * 32 - 5, 5.5 * 32 - 2, 2, 0xFF69B4);
+      this.add.circle(8.5 * 32, 5.5 * 32 - 2, 2, 0xFFFF00);
+      this.add.circle(8.5 * 32 + 5, 5.5 * 32 - 2, 2, 0xFF69B4);
+      
+      this.add.rectangle(11.5 * 32, 5.5 * 32, 20, 6, 0x8B4513);
+      this.add.circle(11.5 * 32 - 5, 5.5 * 32 - 2, 2, 0xFFFF00);
+      this.add.circle(11.5 * 32, 5.5 * 32 - 2, 2, 0xFF69B4);
+      this.add.circle(11.5 * 32 + 5, 5.5 * 32 - 2, 2, 0xFFFF00);
+      
+      // Add collision for the house
+      const houseCollider = this.physics.add.staticGroup();
+      const houseBody = houseCollider.create(10 * 32, 4.5 * 32, undefined);
+      houseBody.setSize(96, 64).setVisible(false).refreshBody();
+      this.physics.add.collider(this.player.sprite, houseCollider);
+      
+      // Village sign post
+      this.add.rectangle(3 * 32, 10 * 32, 4, 24, 0x8B4513);
+      this.add.rectangle(3 * 32, 9 * 32, 32, 16, 0xDEB887);
+      this.add.text(3 * 32, 9 * 32, 'Ember Vale', {
+        fontSize: '8px',
         fontFamily: 'monospace',
-        color: '#FFFFFF',
-        stroke: '#000000',
-        strokeThickness: 2
+        color: '#654321',
+        stroke: '#FFFFFF',
+        strokeThickness: 1
       }).setOrigin(0.5);
+      
+      // Start with dialogue
+      this.time.delayedCall(500, () => {
+        if (!this.hasShownInitialDialogue) {
+          this.hasShownInitialDialogue = true;
+          // Start with mother's dialogue
+          const motherNPC = this.npcs.children.entries[0];
+          if (motherNPC) {
+            this.dialogSystem.startDialog(motherNPC.getData('dialog'));
+          }
+        }
+      });
     }
   }
 
   private setupCollisions() {
     // Player vs walls
-    const walls = this.physics.world.staticBodies;
-    if (walls.size > 0) {
-      this.physics.add.collider(this.player.sprite, walls);
+    const walls = Array.from(this.physics.world.staticBodies);
+    if (walls.length > 0) {
+      walls.forEach(wall => {
+        this.physics.add.collider(this.player.sprite, wall);
+      });
     }
 
     // Player vs spirits (capture opportunity)
