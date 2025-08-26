@@ -36,14 +36,28 @@ export class BattleSystem {
     if (spiritIndex >= this.playerParty.length) return;
 
     const spirit = this.playerParty[spiritIndex];
-    if (spirit.currentHp <= 0) return;
+    if (!spirit || spirit.currentHp <= 0) return;
 
     // Calculate damage
     const damage = this.calculateDamage(spirit.attack, this.enemyData.defense);
     this.enemyData.hp -= damage;
 
     console.log(`${spirit.name} attacks for ${damage} damage!`);
-    this.scene.sound.play('hit-sound', { volume: 0.5 });
+    
+    // Show damage text
+    const { width, height } = this.scene.cameras.main;
+    const dmgText = this.scene.add.text(width - 200, height / 2 - 30, `-${damage}`, {
+      fontSize: '24px',
+      color: '#ffff00'
+    }).setOrigin(0.5);
+    
+    this.scene.tweens.add({
+      targets: dmgText,
+      y: dmgText.y - 30,
+      alpha: 0,
+      duration: 1000,
+      onComplete: () => dmgText.destroy()
+    });
 
     if (this.enemyData.hp <= 0) {
       this.endBattle(true);
@@ -52,7 +66,11 @@ export class BattleSystem {
 
     // Switch to enemy turn
     this.currentTurn = 1;
-    this.scene.time.delayedCall(1000, () => this.enemyTurn());
+    // Update UI turn indicator
+    if ((window as any).battleUI) {
+      (window as any).battleUI.setTurn(1);
+    }
+    this.scene.time.delayedCall(1500, () => this.enemyTurn());
   }
 
   private enemyTurn() {
@@ -79,6 +97,10 @@ export class BattleSystem {
 
     // Back to player turn
     this.currentTurn = 0;
+    // Update UI turn indicator
+    if ((window as any).battleUI) {
+      (window as any).battleUI.setTurn(0);
+    }
   }
 
   private calculateDamage(attack: number, defense: number): number {

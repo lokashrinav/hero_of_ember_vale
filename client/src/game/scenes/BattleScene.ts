@@ -4,7 +4,7 @@ import { BattleSystem } from '../systems/BattleSystem';
 import { SPIRITS_DATA } from '../data/GameData';
 
 export class BattleScene extends Phaser.Scene {
-  private battleSystem!: BattleSystem;
+  public battleSystem!: BattleSystem;
   private playerSprites: Phaser.GameObjects.Sprite[] = [];
   private enemySprites: Phaser.GameObjects.Sprite[] = [];
   private uiElements: Phaser.GameObjects.GameObject[] = [];
@@ -100,7 +100,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private setupBattleInput() {
-    // Basic input for testing - main battle UI will be handled by React
+    // Battle input is primarily handled by React UI
+    // Keep keyboard shortcuts as backup
     this.input.keyboard?.on('keydown-ONE', () => {
       this.battleSystem.playerAttack(0); // First spirit attacks
     });
@@ -113,8 +114,7 @@ export class BattleScene extends Phaser.Scene {
       this.battleSystem.playerAttack(2); // Third spirit attacks
     });
 
-    // Add flee option
-    this.input.keyboard?.on('keydown-ESC', () => {
+    this.input.keyboard?.on('keydown-R', () => {
       this.fleeBattle();
     });
   }
@@ -184,7 +184,7 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  private fleeBattle() {
+  public fleeBattle() {
     // Stop battle music
     this.sound.get('battle-music')?.stop();
     

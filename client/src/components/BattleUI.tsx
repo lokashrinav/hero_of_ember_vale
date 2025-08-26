@@ -3,6 +3,7 @@ import { GameManager } from '../game/GameManager';
 
 export const BattleUI: React.FC = () => {
   const [battleState, setBattleState] = useState<any>(null);
+  const [isPlayerTurn, setIsPlayerTurn] = useState(true);
 
   useEffect(() => {
     // This would be updated by the battle system
@@ -11,7 +12,42 @@ export const BattleUI: React.FC = () => {
       playerParty: saveData?.party || [],
       currentTurn: 0
     });
+    
+    // Listen for battle events
+    const game = GameManager.getInstance().getCurrentGame();
+    if (game) {
+      const battleScene = game.scene.getScene('BattleScene');
+      if (battleScene) {
+        // Set up communication with battle scene
+        (window as any).battleUI = {
+          setTurn: (turn: number) => setIsPlayerTurn(turn === 0)
+        };
+      }
+    }
   }, []);
+
+  const handleAttack = (index: number) => {
+    if (!isPlayerTurn || !battleState.playerParty[index]) return;
+    
+    const game = GameManager.getInstance().getCurrentGame();
+    if (game) {
+      const battleScene = game.scene.getScene('BattleScene') as any;
+      if (battleScene && battleScene.battleSystem) {
+        battleScene.battleSystem.playerAttack(index);
+        setIsPlayerTurn(false);
+      }
+    }
+  };
+
+  const handleEscape = () => {
+    const game = GameManager.getInstance().getCurrentGame();
+    if (game) {
+      const battleScene = game.scene.getScene('BattleScene') as any;
+      if (battleScene && battleScene.fleeBattle) {
+        battleScene.fleeBattle();
+      }
+    }
+  };
 
   if (!battleState) return null;
 
@@ -49,10 +85,7 @@ export const BattleUI: React.FC = () => {
                 cursor: battleState.playerParty[index] ? 'pointer' : 'not-allowed',
                 borderRadius: '5px'
               }}
-              onClick={() => {
-                // This would trigger the battle system
-                console.log(`Spirit ${index + 1} attacks!`);
-              }}
+              onClick={() => handleAttack(index)}
             >
               {battleState.playerParty[index] ? 
                 `Spirit ${index + 1}\nAttack` : 
@@ -62,11 +95,32 @@ export const BattleUI: React.FC = () => {
           ))}
         </div>
         
-        <div style={{ textAlign: 'center', fontSize: '16px' }}>
-          {battleState.currentTurn === 0 ? 
-            "Choose your spirit's action!" : 
-            "Enemy is thinking..."
-          }
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center' 
+        }}>
+          <div style={{ fontSize: '16px' }}>
+            {isPlayerTurn ? 
+              "Choose your spirit's action!" : 
+              "Enemy is attacking..."
+            }
+          </div>
+          <button
+            style={{
+              padding: '10px 20px',
+              background: '#8B0000',
+              color: 'white',
+              border: '1px solid #ff6666',
+              cursor: 'pointer',
+              borderRadius: '5px',
+              fontSize: '16px',
+              fontWeight: 'bold'
+            }}
+            onClick={handleEscape}
+          >
+            RUN
+          </button>
         </div>
       </div>
     </div>
