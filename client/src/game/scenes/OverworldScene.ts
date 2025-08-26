@@ -727,24 +727,22 @@ export class OverworldScene extends Phaser.Scene {
       // Add text label - precise positioning
       const toZone = GAME_MAPS[exit.to]?.displayName || exit.to;
       
-      // For the town exit specifically (x:10, y:14 = bottom path)
-      // Position label above the portal
+      // Create text without background padding first to measure correctly
       const exitLabel = this.add.text(exitX, exitY - 32, toZone, {
         fontSize: '14px',
         fontFamily: 'monospace',
         color: '#ffffff',
         stroke: '#000000',
-        strokeThickness: 3,
-        backgroundColor: '#000000',
-        padding: { x: 4, y: 2 }
+        strokeThickness: 3
       });
       
-      // Ensure perfect center alignment
+      // Center the text properly
       exitLabel.setOrigin(0.5, 0.5);
-      exitLabel.setDepth(100);
       
-      // Log for debugging
-      console.log(`Exit "${toZone}" at portal (${exitX}, ${exitY}), label at (${exitX}, ${exitY - 32})`);
+      // Now add background after centering
+      exitLabel.setBackgroundColor('#000000');
+      exitLabel.setPadding(4, 2, 4, 2);
+      exitLabel.setDepth(100);
     });
   }
   
