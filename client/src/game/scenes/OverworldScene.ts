@@ -347,10 +347,53 @@ export class OverworldScene extends Phaser.Scene {
     this.currentMap.npcs?.forEach((npcData, index) => {
       const npc = this.physics.add.sprite(npcData.x * 32, npcData.y * 32, 'player', 0);
       npc.setScale(0.8);
-      npc.setTint(0x8B4513); // Brown tint for NPCs
+      
+      // Different appearances for different NPCs
+      if (this.currentMapName === 'town') {
+        if (index === 0) {
+          // Mother - warm colors
+          npc.setTint(0xFFB6C1); // Light pink tint
+        } else if (index === 1) {
+          // Father - strong colors  
+          npc.setTint(0x4682B4); // Steel blue tint
+        } else {
+          // Treasure chest or other
+          npc.setTint(0x8B4513); // Brown
+        }
+      } else {
+        npc.setTint(0x8B4513); // Default brown for other NPCs
+      }
+      
       npc.setData('dialog', npcData.dialog);
       this.npcs.add(npc);
     });
+    
+    // Add some furniture sprites to make it feel like home
+    if (this.currentMapName === 'town') {
+      // Add a table
+      this.add.rectangle(10 * 32, 4 * 32, 64, 32, 0x8B4513);
+      this.add.rectangle(10 * 32, 4 * 32, 60, 28, 0xA0522D);
+      
+      // Add beds
+      this.add.rectangle(3 * 32, 2 * 32, 48, 64, 0x8B4513);
+      this.add.rectangle(3 * 32, 2 * 32, 44, 60, 0xFFFFFF);
+      
+      this.add.rectangle(17 * 32, 2 * 32, 48, 64, 0x8B4513);
+      this.add.rectangle(17 * 32, 2 * 32, 44, 60, 0xFFFFFF);
+      
+      // Add a fireplace
+      this.add.rectangle(10 * 32, 1.5 * 32, 48, 32, 0x696969);
+      this.add.rectangle(10 * 32, 1.5 * 32, 40, 24, 0xFF4500);
+      
+      // Add home text
+      this.add.text(10 * 32, 32, 'HOME SWEET HOME', {
+        fontSize: '12px',
+        fontFamily: 'monospace',
+        color: '#8B4513',
+        stroke: '#000000',
+        strokeThickness: 1
+      }).setOrigin(0.5);
+    }
   }
 
   private setupCollisions() {
