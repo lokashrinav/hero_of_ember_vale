@@ -120,6 +120,37 @@ export class OverworldScene extends Phaser.Scene {
         });
       }
     });
+    
+    // Cheat code: Press T to teleport to Thunder Peak
+    this.input.keyboard?.on('keydown-T', () => {
+      // Show notification
+      const cheatText = this.add.text(
+        this.cameras.main.width / 2, 
+        100, 
+        'CHEAT: Teleporting to Thunder Peak!', 
+        {
+          fontSize: '24px',
+          fontFamily: 'monospace',
+          color: '#00ffff',
+          stroke: '#000000',
+          strokeThickness: 3
+        }
+      ).setOrigin(0.5).setScrollFactor(0);
+      
+      // Fade out and teleport
+      this.tweens.add({
+        targets: cheatText,
+        alpha: 0,
+        duration: 500,
+        delay: 500,
+        onComplete: () => cheatText.destroy()
+      });
+      
+      // Teleport to Thunder Peak (mountain zone)
+      this.time.delayedCall(800, () => {
+        this.transitionToMap('mountain');
+      });
+    });
 
     // Setup camera
     this.cameras.main.setBounds(0, 0, this.tilemap.widthInPixels, this.tilemap.heightInPixels);
