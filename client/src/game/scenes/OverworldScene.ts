@@ -20,6 +20,7 @@ export class OverworldScene extends Phaser.Scene {
   private currentMapName!: string;
   private tileSprites!: Phaser.GameObjects.Group;
   private demonKing?: Phaser.Physics.Arcade.Sprite;
+  private isDialogueActive = false;
 
   constructor() {
     super({ key: 'OverworldScene' });
@@ -215,7 +216,6 @@ export class OverworldScene extends Phaser.Scene {
         );
         this.demonKing.setScale(2.8);  // Slightly larger and imposing
         this.demonKing.setData('isDemonKing', true);
-        this.demonKing.setData('hasSpoken', false);
         this.demonKing.setImmovable(true);  // Don't move when player touches
         
         // Add title above throne
@@ -288,8 +288,7 @@ export class OverworldScene extends Phaser.Scene {
       this.physics.world.enable(triggerZone);
       
       this.physics.add.overlap(this.player.sprite, triggerZone, () => {
-        if (!this.demonKing?.getData('hasSpoken')) {
-          this.demonKing?.setData('hasSpoken', true);
+        if (!this.isDialogueActive) {
           this.showDemonKingDialogue();
         }
       });
@@ -476,6 +475,10 @@ export class OverworldScene extends Phaser.Scene {
   }
   
   private showDemonKingDialogue() {
+    // Prevent multiple triggers
+    if (this.isDialogueActive) return;
+    this.isDialogueActive = true;
+    
     // Pause player movement
     this.player.sprite.setVelocity(0, 0);
     const playerSpeed = (this.player as any).speed;
@@ -563,6 +566,7 @@ export class OverworldScene extends Phaser.Scene {
           promptText.destroy();
           (this.player as any).speed = playerSpeed;
           spaceKey?.destroy();
+          this.isDialogueActive = false;
           
           // Start the boss battle
           this.scene.start('DemonKingBattle');
