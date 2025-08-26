@@ -276,7 +276,7 @@ export class DemonKingBattle extends Phaser.Scene {
       color: '#aaaaaa'
     }).setOrigin(0.5);
     
-    this.add.text(width / 2, height - 50, 'Press SPACE to return to main menu', {
+    this.add.text(width / 2, height - 50, 'Press SPACE to start a new adventure', {
       fontSize: '16px',
       fontFamily: 'monospace',
       color: '#666666'
@@ -295,14 +295,18 @@ export class DemonKingBattle extends Phaser.Scene {
       frequency: 100
     });
     
-    // Mark game as completed
-    const saveData = GameManager.getInstance().saveSystem.getSaveData();
-    if (saveData) {
-      saveData.gameProgress = 100;
-      GameManager.getInstance().saveSystem.saveGame();
-    }
-    
+    // Reset the entire game when player presses SPACE
     this.input.keyboard?.once('keydown-SPACE', () => {
+      // Delete old save data
+      GameManager.getInstance().saveSystem.deleteSave();
+      
+      // Create new fresh save
+      GameManager.getInstance().saveSystem.newGame();
+      
+      // Stop all sounds
+      this.sound.stopAll();
+      
+      // Start fresh from main menu
       this.scene.start('MainMenuScene');
     });
   }
