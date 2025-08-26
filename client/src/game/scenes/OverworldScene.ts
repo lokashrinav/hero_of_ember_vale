@@ -96,6 +96,9 @@ export class OverworldScene extends Phaser.Scene {
     if (!this.sound.get('overworld-music')?.isPlaying) {
       this.sound.play('overworld-music', { loop: true, volume: 0.3 });
     }
+    
+    // Create UI elements
+    this.createUI();
   }
 
   update() {
@@ -222,6 +225,62 @@ export class OverworldScene extends Phaser.Scene {
       saveData.currentZone = this.currentMapName;
       GameManager.getInstance().saveSystem.saveGame();
     }
+  }
+  
+  private createUI() {
+    // Display current zone name
+    this.add.text(16, 16, this.currentMap.displayName, {
+      fontSize: '24px',
+      fontFamily: 'monospace',
+      color: '#ffffff',
+      stroke: '#000000',
+      strokeThickness: 3
+    }).setScrollFactor(0);
+    
+    // Display relic shard progress
+    const saveData = GameManager.getInstance().saveSystem.getSaveData();
+    const relicShards = saveData?.relicShards || 0;
+    this.add.text(16, 50, `Relic Shards: ${relicShards}/5`, {
+      fontSize: '18px',
+      fontFamily: 'monospace',
+      color: '#ffcc00',
+      stroke: '#000000',
+      strokeThickness: 2
+    }).setScrollFactor(0);
+    
+    // Show map progression info
+    const progressText = relicShards >= 5 ? 
+      'Ready to face the Demon King!' : 
+      'Collect 5 Relic Shards to face the Demon King';
+    this.add.text(16, 80, progressText, {
+      fontSize: '14px',
+      fontFamily: 'monospace',
+      color: relicShards >= 5 ? '#00ff00' : '#aaaaaa',
+      stroke: '#000000',
+      strokeThickness: 2
+    }).setScrollFactor(0);
+    
+    // Show zone exit hints
+    let exitHint = 'Exits: ';
+    if (this.currentMap.exits && this.currentMap.exits.length > 0) {
+      this.currentMap.exits.forEach((exit, index) => {
+        const direction = exit.y === 0 ? 'North' : 
+                         exit.y >= this.currentMap.height - 1 ? 'South' : 
+                         exit.x === 0 ? 'West' : 
+                         exit.x >= this.currentMap.width - 1 ? 'East' : 'Center';
+        const zoneName = GAME_MAPS[exit.to]?.displayName || exit.to;
+        exitHint += `${direction} to ${zoneName}${index < this.currentMap.exits.length - 1 ? ', ' : ''}`;
+      });
+    } else {
+      exitHint = 'No exits from this area';
+    }
+    this.add.text(16, 590, exitHint, {
+      fontSize: '14px',
+      fontFamily: 'monospace',
+      color: '#aaaaaa',
+      stroke: '#000000',
+      strokeThickness: 2
+    }).setScrollFactor(0);
   }
   
   private createTileMap() {

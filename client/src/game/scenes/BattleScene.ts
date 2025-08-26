@@ -142,6 +142,14 @@ export class BattleScene extends Phaser.Scene {
     // Stop battle music
     this.sound.get('battle-music')?.stop();
     
+    // Clean up all sprites and UI elements
+    this.enemySprites.forEach(sprite => sprite.destroy());
+    this.playerSprites.forEach(sprite => sprite.destroy());
+    this.uiElements.forEach(el => el.destroy());
+    this.enemySprites = [];
+    this.playerSprites = [];
+    this.uiElements = [];
+    
     if (victory) {
       this.sound.play('victory-music', { volume: 0.5 });
       
