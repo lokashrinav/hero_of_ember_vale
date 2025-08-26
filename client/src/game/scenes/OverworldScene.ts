@@ -378,37 +378,37 @@ export class OverworldScene extends Phaser.Scene {
     if (this.currentMapName === 'town') {
       // Main hero's house - beautiful cottage style
       const houseX = 10 * 32;
-      const houseY = 5 * 32;
+      const houseY = 4 * 32;
       
       // Stone foundation
-      this.add.rectangle(houseX, houseY + 38, 90, 12, 0x708090);
-      this.add.rectangle(houseX, houseY + 40, 86, 8, 0x778899);
+      this.add.rectangle(houseX, houseY + 42, 90, 12, 0x708090);
+      this.add.rectangle(houseX, houseY + 44, 86, 8, 0x778899);
       
       // Main house walls (white with slight cream tint)
-      this.add.rectangle(houseX, houseY, 80, 70, 0xFFFAF0);
+      this.add.rectangle(houseX, houseY + 5, 80, 70, 0xFFFAF0);
       
       // Wooden corner posts
-      this.add.rectangle(houseX - 38, houseY, 6, 70, 0x8B4513);
-      this.add.rectangle(houseX + 38, houseY, 6, 70, 0x8B4513);
+      this.add.rectangle(houseX - 38, houseY + 5, 6, 70, 0x8B4513);
+      this.add.rectangle(houseX + 38, houseY + 5, 6, 70, 0x8B4513);
       
-      // Red brick chimney (adjusted for new roof)
-      this.add.rectangle(houseX + 30, houseY - 30, 14, 35, 0xB22222);
-      this.add.rectangle(houseX + 30, houseY - 48, 18, 6, 0x8B0000);
+      // Red brick chimney
+      this.add.rectangle(houseX + 30, houseY - 20, 14, 50, 0xB22222);
+      this.add.rectangle(houseX + 30, houseY - 45, 18, 6, 0x8B0000);
       // Brick pattern
-      for (let i = 0; i < 4; i++) {
-        this.add.rectangle(houseX + 30, houseY - 25 + i * 8, 12, 1, 0x8B0000);
+      for (let i = 0; i < 5; i++) {
+        this.add.rectangle(houseX + 30, houseY - 15 + i * 8, 12, 1, 0x8B0000);
       }
       
       
       // Smoke effect from chimney
       for (let i = 0; i < 4; i++) {
         const smokeX = houseX + 30 + Math.sin(i) * 3;
-        const smokeY = houseY - 50 - i * 6;
+        const smokeY = houseY - 48 - i * 6;
         this.add.circle(smokeX, smokeY, 3 + i, 0xD3D3D3, 0.4 - i * 0.1);
       }
       
       // Beautiful wooden door with frame
-      const doorY = houseY + 18;
+      const doorY = houseY + 23;
       this.add.rectangle(houseX, doorY, 26, 38, 0x654321); // Door frame
       this.add.rectangle(houseX, doorY, 22, 34, 0x8B4513); // Main door
       // Door panels
@@ -421,54 +421,54 @@ export class OverworldScene extends Phaser.Scene {
       
       // Beautiful windows with shutters
       // Left window
-      this.add.rectangle(houseX - 22, houseY - 5, 20, 22, 0x654321); // Frame
-      this.add.rectangle(houseX - 22, houseY - 5, 16, 18, 0x87CEEB); // Glass
-      this.add.rectangle(houseX - 22, houseY - 5, 16, 2, 0x8B4513); // Cross
-      this.add.rectangle(houseX - 22, houseY - 5, 2, 18, 0x8B4513);
+      this.add.rectangle(houseX - 22, houseY, 20, 22, 0x654321); // Frame
+      this.add.rectangle(houseX - 22, houseY, 16, 18, 0x87CEEB); // Glass
+      this.add.rectangle(houseX - 22, houseY, 16, 2, 0x8B4513); // Cross
+      this.add.rectangle(houseX - 22, houseY, 2, 18, 0x8B4513);
       // Left shutter
-      this.add.rectangle(houseX - 35, houseY - 5, 8, 22, 0x2F4F2F);
+      this.add.rectangle(houseX - 35, houseY, 8, 22, 0x2F4F2F);
       
       // Right window
-      this.add.rectangle(houseX + 22, houseY - 5, 20, 22, 0x654321);
-      this.add.rectangle(houseX + 22, houseY - 5, 16, 18, 0x87CEEB);
-      this.add.rectangle(houseX + 22, houseY - 5, 16, 2, 0x8B4513);
-      this.add.rectangle(houseX + 22, houseY - 5, 2, 18, 0x8B4513);
+      this.add.rectangle(houseX + 22, houseY, 20, 22, 0x654321);
+      this.add.rectangle(houseX + 22, houseY, 16, 18, 0x87CEEB);
+      this.add.rectangle(houseX + 22, houseY, 16, 2, 0x8B4513);
+      this.add.rectangle(houseX + 22, houseY, 2, 18, 0x8B4513);
       // Right shutter
-      this.add.rectangle(houseX + 35, houseY - 5, 8, 22, 0x2F4F2F);
+      this.add.rectangle(houseX + 35, houseY, 8, 22, 0x2F4F2F);
       
       // Window flower boxes
-      this.add.rectangle(houseX - 22, houseY + 8, 24, 6, 0x8B4513);
+      this.add.rectangle(houseX - 22, houseY + 13, 24, 6, 0x8B4513);
       // Flowers
-      this.add.circle(houseX - 28, houseY + 6, 3, 0xFF1493);
-      this.add.circle(houseX - 22, houseY + 6, 3, 0xFFFF00);
-      this.add.circle(houseX - 16, houseY + 6, 3, 0xFF69B4);
+      this.add.circle(houseX - 28, houseY + 11, 3, 0xFF1493);
+      this.add.circle(houseX - 22, houseY + 11, 3, 0xFFFF00);
+      this.add.circle(houseX - 16, houseY + 11, 3, 0xFF69B4);
       // Leaves
-      this.add.circle(houseX - 25, houseY + 8, 2, 0x228B22);
-      this.add.circle(houseX - 19, houseY + 8, 2, 0x228B22);
+      this.add.circle(houseX - 25, houseY + 13, 2, 0x228B22);
+      this.add.circle(houseX - 19, houseY + 13, 2, 0x228B22);
       
-      this.add.rectangle(houseX + 22, houseY + 8, 24, 6, 0x8B4513);
-      this.add.circle(houseX + 16, houseY + 6, 3, 0xFFFF00);
-      this.add.circle(houseX + 22, houseY + 6, 3, 0xFF1493);
-      this.add.circle(houseX + 28, houseY + 6, 3, 0xFF69B4);
-      this.add.circle(houseX + 19, houseY + 8, 2, 0x228B22);
-      this.add.circle(houseX + 25, houseY + 8, 2, 0x228B22);
+      this.add.rectangle(houseX + 22, houseY + 13, 24, 6, 0x8B4513);
+      this.add.circle(houseX + 16, houseY + 11, 3, 0xFFFF00);
+      this.add.circle(houseX + 22, houseY + 11, 3, 0xFF1493);
+      this.add.circle(houseX + 28, houseY + 11, 3, 0xFF69B4);
+      this.add.circle(houseX + 19, houseY + 13, 2, 0x228B22);
+      this.add.circle(houseX + 25, houseY + 13, 2, 0x228B22);
       
       // Stone path from door
       for (let i = 0; i < 4; i++) {
-        const pathY = houseY + 40 + i * 12;
+        const pathY = houseY + 45 + i * 12;
         this.add.rectangle(houseX, pathY, 28 - i * 2, 10, 0x808080);
         this.add.rectangle(houseX, pathY, 24 - i * 2, 6, 0x696969);
       }
       
       // Garden fence on sides
       for (let i = -2; i <= 2; i++) {
-        this.add.rectangle(houseX - 50, houseY - 10 + i * 12, 3, 10, 0xDEB887);
-        this.add.rectangle(houseX + 50, houseY - 10 + i * 12, 3, 10, 0xDEB887);
+        this.add.rectangle(houseX - 50, houseY - 5 + i * 12, 3, 10, 0xDEB887);
+        this.add.rectangle(houseX + 50, houseY - 5 + i * 12, 3, 10, 0xDEB887);
       }
       
       // Add collision for the house
       const houseCollider = this.physics.add.staticGroup();
-      const houseBody = houseCollider.create(houseX, houseY, undefined);
+      const houseBody = houseCollider.create(houseX, houseY + 5, undefined);
       houseBody.setSize(80, 70).setVisible(false).refreshBody();
       this.physics.add.collider(this.player.sprite, houseCollider);
       
