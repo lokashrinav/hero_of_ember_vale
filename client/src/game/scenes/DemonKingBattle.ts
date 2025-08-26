@@ -94,10 +94,10 @@ export class DemonKingBattle extends Phaser.Scene {
 
   private startEpicBattle() {
     const dialogs = [
-      "DEMON KING: So, you've finally arrived...",
-      "DEMON KING: You think your pathetic spirits can defeat me?",
-      "DEMON KING: I am the embodiment of darkness itself!",
-      "DEMON KING: Prepare to face oblivion!"
+      "DEMON KING: You dare challenge me directly?!",
+      "DEMON KING: I have ruled these lands for a thousand years!",
+      "DEMON KING: Your spirits are mere insects before my power!",
+      "DEMON KING: FACE THE WRATH OF THE DEMON KING!"
     ];
 
     let dialogIndex = 0;

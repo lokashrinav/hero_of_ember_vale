@@ -141,15 +141,61 @@ export class OverworldScene extends Phaser.Scene {
       const saveData = GameManager.getInstance().saveSystem.getSaveData();
       // Only spawn if player has enough shards
       if ((saveData?.relicShards || 0) >= 5) {
+        const bossX = this.currentMap.boss.x * 32;
+        const bossY = this.currentMap.boss.y * 32;
+        
+        // Create throne first
+        const throne = this.add.rectangle(bossX, bossY + 10, 48, 56, 0x4B0082);
+        throne.setStrokeStyle(2, 0xFFD700); // Gold trim
+        // Throne back
+        const throneBack = this.add.rectangle(bossX, bossY - 20, 52, 40, 0x1A0033);
+        throneBack.setStrokeStyle(2, 0xFFD700);
+        // Throne arms
+        this.add.rectangle(bossX - 20, bossY + 5, 8, 30, 0x4B0082);
+        this.add.rectangle(bossX + 20, bossY + 5, 8, 30, 0x4B0082);
+        
+        // Create Demon King sitting on throne
         this.demonKing = this.physics.add.sprite(
-          this.currentMap.boss.x * 32, 
-          this.currentMap.boss.y * 32, 
+          bossX, 
+          bossY - 8, 
           'enemies', 
           4
         );
-        this.demonKing.setScale(2);
+        this.demonKing.setScale(2.5);
         this.demonKing.setTint(0x8B0000);
         this.demonKing.setData('isDemonKing', true);
+        this.demonKing.setData('hasSpoken', false);
+        
+        // Add menacing aura effect
+        this.tweens.add({
+          targets: this.demonKing,
+          scaleX: 2.7,
+          scaleY: 2.7,
+          alpha: 0.8,
+          duration: 1500,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut'
+        });
+        
+        // Add title above throne
+        this.add.text(bossX, bossY - 60, 'DEMON KING', {
+          fontSize: '16px',
+          fontFamily: 'monospace',
+          color: '#ff0000',
+          stroke: '#000000',
+          strokeThickness: 2
+        }).setOrigin(0.5);
+      } else {
+        // Show message that more shards are needed
+        this.add.text(this.currentMap.boss.x * 32, this.currentMap.boss.y * 32 - 40, 
+          `${5 - (saveData?.relicShards || 0)} more shards needed`, {
+          fontSize: '14px',
+          fontFamily: 'monospace',
+          color: '#666666',
+          stroke: '#000000',
+          strokeThickness: 2
+        }).setOrigin(0.5);
       }
     }
   }
@@ -192,6 +238,23 @@ export class OverworldScene extends Phaser.Scene {
     
     // Player vs Demon King
     if (this.demonKing) {
+      // Create a larger trigger zone around the Demon King
+      const triggerZone = this.add.zone(
+        this.demonKing.x, 
+        this.demonKing.y, 
+        128, 
+        128
+      );
+      this.physics.world.enable(triggerZone);
+      
+      this.physics.add.overlap(this.player.sprite, triggerZone, () => {
+        if (!this.demonKing?.getData('hasSpoken')) {
+          this.demonKing?.setData('hasSpoken', true);
+          this.showDemonKingDialogue();
+        }
+      });
+      
+      // Direct collision starts battle
       this.physics.add.overlap(this.player.sprite, this.demonKing, () => {
         this.scene.start('DemonKingBattle');
       });
@@ -372,6 +435,88 @@ export class OverworldScene extends Phaser.Scene {
         strokeThickness: 2
       }).setOrigin(0.5);
     });
+  }
+  
+  private showDemonKingDialogue() {
+    // Pause player movement
+    this.player.sprite.setVelocity(0, 0);
+    const playerSpeed = (this.player as any).speed;
+    (this.player as any).speed = 0;
+    
+    // Darken the screen for dramatic effect
+    const overlay = this.add.rectangle(
+      this.cameras.main.width / 2,
+      this.cameras.main.height / 2,
+      this.cameras.main.width,
+      this.cameras.main.height,
+      0x000000,
+      0.5
+    ).setScrollFactor(0);
+    
+    // Create dialogue box
+    const dialogBox = this.add.rectangle(
+      this.cameras.main.width / 2,
+      this.cameras.main.height - 80,
+      this.cameras.main.width - 40,
+      120,
+      0x000000,
+      0.9
+    ).setScrollFactor(0);
+    dialogBox.setStrokeStyle(3, 0xff0000);
+    
+    // Demon King's threatening dialogue
+    const dialogues = [
+      "DEMON KING: So... the so-called 'hero' finally arrives.",
+      "DEMON KING: You dare enter my domain with those pitiful spirits?",
+      "DEMON KING: I am eternal! I am darkness incarnate!",
+      "DEMON KING: Your journey ends here, little hero!",
+      "DEMON KING: Come closer if you dare face true power!"
+    ];
+    
+    let dialogIndex = 0;
+    const dialogText = this.add.text(
+      this.cameras.main.width / 2,
+      this.cameras.main.height - 80,
+      dialogues[0],
+      {
+        fontSize: '18px',
+        fontFamily: 'monospace',
+        color: '#ff6666',
+        align: 'center',
+        wordWrap: { width: this.cameras.main.width - 100 }
+      }
+    ).setOrigin(0.5).setScrollFactor(0);
+    
+    // Camera shake for dramatic effect
+    this.cameras.main.shake(200, 0.01);
+    
+    // Show dialogues one by one
+    const nextDialog = () => {
+      dialogIndex++;
+      if (dialogIndex < dialogues.length) {
+        dialogText.setText(dialogues[dialogIndex]);
+        this.cameras.main.shake(100, 0.005);
+      } else {
+        // Clean up and restore movement
+        overlay.destroy();
+        dialogBox.destroy();
+        dialogText.destroy();
+        (this.player as any).speed = playerSpeed;
+      }
+    };
+    
+    // Advance dialogue on space or automatically
+    const spaceKey = this.input.keyboard?.addKey('SPACE');
+    spaceKey?.on('down', nextDialog);
+    
+    // Auto-advance after delay
+    for (let i = 1; i < dialogues.length + 1; i++) {
+      this.time.delayedCall(i * 2500, () => {
+        if (dialogIndex === i - 1) {
+          nextDialog();
+        }
+      });
+    }
   }
   
   private transitionToMap(mapName: string, exitX?: number, exitY?: number) {
