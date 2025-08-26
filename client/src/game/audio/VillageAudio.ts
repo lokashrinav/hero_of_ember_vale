@@ -17,17 +17,14 @@ export class VillageAudioGenerator {
     if (this.isPlaying) return;
     this.isPlaying = true;
 
-    // Create warm, magical atmosphere
-    this.createWarmButterflyAmbience();
+    // Create warm, peaceful atmosphere
+    this.createWarmAmbience();
     
-    // Add butterfly flutter sounds
-    this.startButterflyFlutters();
-    
-    // Add warm sparkle sounds  
-    this.startWarmSparkles();
-    
-    // Add gentle wind chimes
+    // Add gentle wind chimes (the part you liked)
     this.startGentleChimes();
+    
+    // Add soft breeze sounds
+    this.startSoftBreeze();
   }
 
   stop() {
@@ -46,161 +43,109 @@ export class VillageAudioGenerator {
     this.intervals = [];
   }
 
-  private createWarmButterflyAmbience() {
-    // Create warm, dreamy pad sounds like butterflies in sunshine
-    const createWarmPad = (freq: number, gain: number) => {
+  private createWarmAmbience() {
+    // Create simple, clean ambient background
+    const createCleanPad = (freq: number, gain: number) => {
       const osc = this.audioContext.createOscillator();
       const gainNode = this.audioContext.createGain();
       
       osc.frequency.value = freq;
-      osc.type = 'triangle'; // Softer than sine for warmth
+      osc.type = 'sine'; // Pure, clean tone
       
-      // Gentle volume swells like breathing
-      gainNode.gain.setValueAtTime(0, this.audioContext.currentTime);
-      gainNode.gain.linearRampToValueAtTime(gain, this.audioContext.currentTime + 2);
+      // Steady volume, no swells
+      gainNode.gain.value = gain;
       
       osc.connect(gainNode);
       
-      // Add warm filter
+      // Warm filter to remove harshness
       const filter = this.audioContext.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.value = 800;
-      filter.Q.value = 0.5;
+      filter.frequency.value = 1200;
+      filter.Q.value = 0.3;
       
       gainNode.connect(filter);
       filter.connect(this.masterGain);
       osc.start();
       
       this.oscillators.push(osc);
+    };
+
+    // Simple, peaceful C major chord
+    createCleanPad(130.81, 0.02); // C3
+    createCleanPad(164.81, 0.015); // E3
+    createCleanPad(196.00, 0.01); // G3
+    createCleanPad(261.63, 0.008); // C4
+  }
+
+  private startSoftBreeze() {
+    // Create gentle breeze sounds using filtered noise
+    const createBreeze = () => {
+      if (!this.isPlaying) return;
       
-      // Slow, dreamy pitch modulation
+      // Create white noise
+      const bufferSize = this.audioContext.sampleRate * 3; // 3 seconds
+      const buffer = this.audioContext.createBuffer(1, bufferSize, this.audioContext.sampleRate);
+      const output = buffer.getChannelData(0);
+      
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = Math.random() * 2 - 1;
+      }
+      
+      const whiteNoise = this.audioContext.createBufferSource();
+      whiteNoise.buffer = buffer;
+      whiteNoise.loop = true;
+      
+      // Filter to make it sound like wind
+      const filter1 = this.audioContext.createBiquadFilter();
+      filter1.type = 'lowpass';
+      filter1.frequency.value = 400;
+      filter1.Q.value = 0.5;
+      
+      const filter2 = this.audioContext.createBiquadFilter();
+      filter2.type = 'highpass';
+      filter2.frequency.value = 100;
+      filter2.Q.value = 0.5;
+      
+      // Volume control
+      const gainNode = this.audioContext.createGain();
+      gainNode.gain.value = 0.03;
+      
+      // Add slight volume modulation for natural wind
       const lfo = this.audioContext.createOscillator();
-      lfo.frequency.value = 0.1; // Very slow
+      lfo.frequency.value = 0.2;
       lfo.type = 'sine';
       const lfoGain = this.audioContext.createGain();
-      lfoGain.gain.value = freq * 0.02; // Gentle wobble
+      lfoGain.gain.value = 0.01;
+      
       lfo.connect(lfoGain);
-      lfoGain.connect(osc.frequency);
+      lfoGain.connect(gainNode.gain);
+      
+      whiteNoise.connect(filter1);
+      filter1.connect(filter2);
+      filter2.connect(gainNode);
+      gainNode.connect(this.masterGain);
+      
+      whiteNoise.start();
       lfo.start();
+      
+      // Store for cleanup
       this.oscillators.push(lfo);
-    };
-
-    // Warm, magical chord (F major 7 - very warm and dreamy)
-    createWarmPad(174.61, 0.03); // F3
-    createWarmPad(220.00, 0.025); // A3
-    createWarmPad(261.63, 0.02); // C4
-    createWarmPad(329.63, 0.015); // E4
-    createWarmPad(349.23, 0.01); // F4
-  }
-
-  private startButterflyFlutters() {
-    const flutter = () => {
-      if (!this.isPlaying) return;
       
-      // Create multiple oscillators for butterfly wing flutter
-      for (let i = 0; i < 3; i++) {
-        const osc = this.audioContext.createOscillator();
-        const gainNode = this.audioContext.createGain();
-        const panner = this.audioContext.createStereoPanner();
+      // Stop after 30 seconds and restart
+      setTimeout(() => {
+        try {
+          whiteNoise.stop();
+          lfo.stop();
+        } catch(e) {}
         
-        // High, soft frequencies that flutter up and down
-        const baseFreq = 600 + Math.random() * 400 + i * 200;
-        
-        // Rapid frequency modulation for flutter effect
-        osc.frequency.setValueAtTime(baseFreq, this.audioContext.currentTime);
-        for (let j = 0; j < 10; j++) {
-          const time = this.audioContext.currentTime + j * 0.05;
-          osc.frequency.exponentialRampToValueAtTime(
-            baseFreq * (1 + Math.random() * 0.3), 
-            time
-          );
+        if (this.isPlaying) {
+          setTimeout(() => createBreeze(), 5000);
         }
-        
-        osc.type = 'triangle'; // Soft waveform
-        
-        // Flutter envelope - quick and delicate
-        gainNode.gain.setValueAtTime(0, this.audioContext.currentTime);
-        gainNode.gain.linearRampToValueAtTime(0.02, this.audioContext.currentTime + 0.1);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, this.audioContext.currentTime + 0.5);
-        
-        // Pan butterflies across stereo field
-        panner.pan.value = Math.random() * 2 - 1;
-        
-        osc.connect(gainNode);
-        gainNode.connect(panner);
-        panner.connect(this.masterGain);
-        
-        osc.start();
-        osc.stop(this.audioContext.currentTime + 0.6);
-      }
+      }, 30000);
     };
-
-    // Butterflies flutter by every few seconds
-    const flutterInterval = setInterval(() => {
-      if (!this.isPlaying) return;
-      if (Math.random() > 0.4) {
-        flutter();
-      }
-    }, 1500);
     
-    this.intervals.push(flutterInterval as any);
-    
-    // Initial flutter
-    setTimeout(() => flutter(), 500);
-  }
-
-  private startWarmSparkles() {
-    const sparkle = () => {
-      if (!this.isPlaying) return;
-      
-      // Create magical sparkle sounds - like fairy dust
-      const numSparkles = 5 + Math.floor(Math.random() * 5);
-      
-      for (let i = 0; i < numSparkles; i++) {
-        setTimeout(() => {
-          if (!this.isPlaying) return;
-          
-          const osc = this.audioContext.createOscillator();
-          const gainNode = this.audioContext.createGain();
-          const filter = this.audioContext.createBiquadFilter();
-          
-          // Very high frequencies for sparkle effect
-          const freq = 2000 + Math.random() * 3000;
-          osc.frequency.value = freq;
-          osc.type = 'sine';
-          
-          // Resonant filter for sparkly quality
-          filter.type = 'bandpass';
-          filter.frequency.value = freq;
-          filter.Q.value = 10;
-          
-          // Very short, bright envelope
-          gainNode.gain.setValueAtTime(0, this.audioContext.currentTime);
-          gainNode.gain.linearRampToValueAtTime(0.03, this.audioContext.currentTime + 0.01);
-          gainNode.gain.exponentialRampToValueAtTime(0.001, this.audioContext.currentTime + 0.2);
-          
-          osc.connect(filter);
-          filter.connect(gainNode);
-          gainNode.connect(this.masterGain);
-          
-          osc.start();
-          osc.stop(this.audioContext.currentTime + 0.3);
-        }, i * 50);
-      }
-    };
-
-    // Sparkles happen occasionally
-    const sparkleInterval = setInterval(() => {
-      if (!this.isPlaying) return;
-      if (Math.random() > 0.6) {
-        sparkle();
-      }
-    }, 3000);
-    
-    this.intervals.push(sparkleInterval as any);
-    
-    // Initial sparkle
-    setTimeout(() => sparkle(), 1000);
+    // Start breeze
+    setTimeout(() => createBreeze(), 500);
   }
 
   private startGentleChimes() {
