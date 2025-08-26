@@ -1,0 +1,92 @@
+### Pick this concept
+
+**Title**: *Hero of Ember Vale*
+
+A short pixel art role playing game where you explore a small open map, tame elemental spirits, and battle a rising Demon King. Think early Pokémon map size mixed with classic Final Fantasy turn based combat.
+
+---
+
+### Core game loop
+
+1. **Explore** the overworld to find spirits hiding in forests, caves, and ruins.
+2. **Tame** a spirit through a quick timing mini-game. Each spirit grants one skill such as fire blast or healing song.
+3. **Battle** roaming monsters or rival tamers in simple three-on-three turn based fights.
+4. **Collect** relic shards dropped by bosses. Five shards unlock the gate to the Demon King.
+5. **Final duel** against the Demon King who swaps forms based on the three relic elements you use.
+
+---
+
+### Why it fits a two-day hackathon
+
+* Single town hub and six short zones keep art needs low.
+* Only nine spirits total. Each gets one static sprite and four frames of animation.
+* Combat math is a small table of type strengths, easy to hard code.
+* A top level win condition (defeat Demon King) makes the demo feel complete.
+
+---
+
+### Tech stack suggestion (all free)
+
+* **Phaser JS** for canvas rendering and input.
+* **Tiled** map editor with 16 by 16 tiles.
+* **Aseprite** or **Piskel** for quick pixel art.
+* **Howler JS** for sound. Use free chiptune loops from OpenGameArt.
+* **Parcel** or **Vite** for zero config bundling and hot reload.
+* Deploy on GitHub Pages so judges can play in the browser.
+
+---
+
+### Minimal feature checklist
+
+* Overworld movement with arrow keys.
+* Collision on trees, rocks, and water tiles.
+* Dialog box that accepts simple scripts for NPC lines.
+* Spirit capture mini-game: moving bar that you stop in the green zone.
+* Turn based combat scene with HP bars, skill buttons, and win screen.
+* Save state in local storage: party list, shards, and position.
+* Ending cutscene showing the kingdom at peace.
+
+---
+
+### Day by day plan
+
+**Day one morning**
+
+* Set up repo, load Phaser, display placeholder map.
+
+**Day one afternoon**
+
+* Add player sprite, walking animation, and collision.
+* Build dialog box and one NPC.
+
+**Day one evening**
+
+* Implement battle scene with dummy numbers.
+* Drop in two spirit sprites and the capture mini-game.
+
+**Day two morning**
+
+* Finish seven more spirit sprites and skills.
+* Create shard drop and gate unlock logic.
+
+**Day two afternoon**
+
+* Script short intro and ending scenes.
+* Add sound effects, background music, and polish UI.
+
+**Day two final hours**
+
+* Playtest full run end to end.
+* Record two minute demo video and push to Devpost.
+
+---
+
+### Small extras if time allows
+
+* Day night palette swap for the overworld.
+* Simple party XP growth after each win.
+* Hidden side cave with a joke boss for fun.
+
+---
+
+Deliver this scope and you will have a complete retro adventure that judges can finish in under ten minutes while still feeling the classic hero versus Demon King journey. Good luck at HackVerse.
