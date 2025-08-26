@@ -144,15 +144,28 @@ export class BootScene extends Phaser.Scene {
       ctx.fillStyle = '#FFDBAC';
       ctx.fillRect(x + 26, y + 20, 12, 12);
       
-      // Hair (bright blonde/golden, fluffy style like image)
+      // Hair (bright blonde/golden, messy and spiky like anime hero)
       ctx.fillStyle = '#FFD700';
-      ctx.fillRect(x + 24, y + 16, 16, 8); // Main hair
-      ctx.fillRect(x + 26, y + 14, 12, 4); // Top
-      ctx.fillRect(x + 22, y + 18, 20, 6); // Sides
-      // Hair highlights
+      // Messy spiky top
+      ctx.fillRect(x + 27, y + 14, 3, 4);
+      ctx.fillRect(x + 31, y + 13, 3, 5);
+      ctx.fillRect(x + 35, y + 14, 2, 4);
+      ctx.fillRect(x + 29, y + 15, 2, 3);
+      ctx.fillRect(x + 33, y + 15, 3, 3);
+      // Main hair volume (less blocky, more strands)
+      ctx.fillRect(x + 25, y + 17, 14, 5);
+      ctx.fillRect(x + 24, y + 19, 16, 3);
+      // Side strands
+      ctx.fillRect(x + 22, y + 20, 3, 3);
+      ctx.fillRect(x + 39, y + 20, 3, 3);
+      ctx.fillRect(x + 23, y + 21, 2, 2);
+      ctx.fillRect(x + 39, y + 21, 2, 2);
+      // Hair highlights for texture
       ctx.fillStyle = '#FFF8DC';
-      ctx.fillRect(x + 28, y + 16, 4, 2);
-      ctx.fillRect(x + 34, y + 18, 2, 2);
+      ctx.fillRect(x + 28, y + 16, 2, 2);
+      ctx.fillRect(x + 32, y + 15, 1, 2);
+      ctx.fillRect(x + 35, y + 17, 2, 1);
+      ctx.fillRect(x + 26, y + 18, 1, 2);
       
       // Face features
       // Eyes (blue like heroic character)
