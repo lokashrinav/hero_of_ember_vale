@@ -391,30 +391,33 @@ export class OverworldScene extends Phaser.Scene {
       this.add.rectangle(houseX - 38, houseY, 6, 70, 0x8B4513);
       this.add.rectangle(houseX + 38, houseY, 6, 70, 0x8B4513);
       
-      // Red brick chimney
-      this.add.rectangle(houseX + 30, houseY - 25, 14, 40, 0xB22222);
-      this.add.rectangle(houseX + 30, houseY - 45, 18, 6, 0x8B0000);
+      // Red brick chimney (adjusted for new roof)
+      this.add.rectangle(houseX + 30, houseY - 30, 14, 35, 0xB22222);
+      this.add.rectangle(houseX + 30, houseY - 48, 18, 6, 0x8B0000);
       // Brick pattern
-      for (let i = 0; i < 5; i++) {
-        this.add.rectangle(houseX + 30, houseY - 20 + i * 8, 12, 1, 0x8B0000);
+      for (let i = 0; i < 4; i++) {
+        this.add.rectangle(houseX + 30, houseY - 25 + i * 8, 12, 1, 0x8B0000);
       }
       
-      // Beautiful red tiled roof
-      this.add.polygon(houseX, houseY - 45, [-50, 30, 50, 30, 0, -10], 0x8B0000);
-      this.add.polygon(houseX, houseY - 43, [-48, 28, 48, 28, 0, -8], 0xA52A2A);
+      // Beautiful red tiled roof (properly aligned)
+      const roofY = houseY - 35;  // Sits right on top of the house
+      this.add.polygon(houseX, roofY, [-45, 0, 45, 0, 0, -25], 0x8B0000);
+      this.add.polygon(houseX, roofY - 2, [-43, 0, 43, 0, 0, -23], 0xA52A2A);
+      
       // Roof tiles pattern
       for (let row = 0; row < 3; row++) {
         for (let col = -2; col <= 2; col++) {
-          this.add.rectangle(houseX + col * 15, houseY - 35 + row * 8, 12, 6, row % 2 === 0 ? 0x8B0000 : 0xA52A2A);
+          this.add.rectangle(houseX + col * 15, roofY - 10 - row * 6, 12, 5, row % 2 === 0 ? 0x8B0000 : 0xA52A2A);
         }
       }
-      // Roof edge trim
-      this.add.rectangle(houseX, houseY - 17, 96, 4, 0x654321);
+      
+      // Roof bottom edge (where it meets the wall)
+      this.add.rectangle(houseX, houseY - 35, 90, 3, 0x654321);
       
       // Smoke effect from chimney
       for (let i = 0; i < 4; i++) {
         const smokeX = houseX + 30 + Math.sin(i) * 3;
-        const smokeY = houseY - 48 - i * 6;
+        const smokeY = houseY - 50 - i * 6;
         this.add.circle(smokeX, smokeY, 3 + i, 0xD3D3D3, 0.4 - i * 0.1);
       }
       
