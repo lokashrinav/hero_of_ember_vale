@@ -9,10 +9,10 @@ export class Player {
   constructor(scene: Phaser.Scene, x: number, y: number) {
     this.scene = scene;
     this.sprite = scene.physics.add.sprite(x, y, 'player', 0);
-    this.sprite.setScale(0.8); // Scale down a bit to fit better
+    this.sprite.setScale(1.0); // Show at full size to see all the cool details
     this.sprite.setCollideWorldBounds(true);
-    this.sprite.setSize(32, 32);
-    this.sprite.setOffset(16, 20);
+    this.sprite.setSize(24, 24);
+    this.sprite.setOffset(20, 30);
   }
 
   update(cursors: Phaser.Types.Input.Keyboard.CursorKeys, wasd: any) {
