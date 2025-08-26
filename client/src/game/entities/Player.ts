@@ -8,18 +8,11 @@ export class Player {
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     this.scene = scene;
-    // Create a simple colored rectangle for the player
-    this.sprite = scene.physics.add.sprite(x, y, '');
-    this.sprite.setSize(16, 16);
-    this.sprite.setDisplaySize(16, 16);
-    // Draw a blue rectangle for player
-    const graphics = scene.add.graphics();
-    graphics.fillStyle(0x4169E1); // Blue color
-    graphics.fillRect(-8, -8, 16, 16);
-    graphics.generateTexture('player-texture', 16, 16);
-    this.sprite.setTexture('player-texture');
+    this.sprite = scene.physics.add.sprite(x, y, 'player', 0);
+    this.sprite.setScale(0.8); // Scale down a bit to fit better
     this.sprite.setCollideWorldBounds(true);
-    graphics.destroy();
+    this.sprite.setSize(32, 32);
+    this.sprite.setOffset(16, 20);
   }
 
   update(cursors: Phaser.Types.Input.Keyboard.CursorKeys, wasd: any) {
@@ -50,16 +43,15 @@ export class Player {
       moving = true;
     }
 
-    // Simple visual feedback for movement
+    // Play animations
     if (moving) {
-      this.sprite.setTint(0x90EE90); // Light green when moving
+      this.sprite.play(`player-walk-${newDirection}`, true);
       this.lastDirection = newDirection;
     } else {
-      this.sprite.setTint(0x4169E1); // Blue when idle
+      this.sprite.play(`player-idle-${this.lastDirection}`, true);
     }
   }
 
-  // Removed getIdleFrame since we're using simple graphics
 
   setPosition(x: number, y: number) {
     this.sprite.setPosition(x, y);

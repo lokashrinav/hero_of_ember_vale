@@ -6,8 +6,11 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
-    // Load basic UI elements first
-    // Removed ui-bg since we don't have that asset
+    // Create sprites first
+    this.createPlayerSprite();
+    this.createSpiritsSprite();
+    this.createEnemiesSprite();
+    this.createTilesetImage();
     
     // Create loading bar
     const progress = this.add.graphics();
@@ -21,7 +24,7 @@ export class BootScene extends Phaser.Scene {
     const loadingText = this.make.text({
       x: width / 2,
       y: height / 2 - 50,
-      text: 'Loading...',
+      text: 'Loading Hero of Ember Vale...',
       style: {
         font: '20px monospace',
         color: '#ffffff'
@@ -39,9 +42,6 @@ export class BootScene extends Phaser.Scene {
       }
     });
     percentText.setOrigin(0.5, 0.5);
-
-    // Create simple colored rectangles as placeholder sprites
-    this.load.image('player-placeholder', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAFElEQVQ4EWPYt28fAzYwirkZDQEAAP//AATsAP2nyRzYAAAAAElFTkSuQmCC');
     
     // Load available audio
     this.load.audio('overworld-music', ['/sounds/background.mp3']);
@@ -70,8 +70,283 @@ export class BootScene extends Phaser.Scene {
   }
 
   create() {
-    // Skip animations for now since we're using simple placeholder graphics
+    // Create player animations
+    this.createAnimations();
     // Go to main menu
     this.scene.start('MainMenuScene');
+  }
+
+  private createPlayerSprite() {
+    // Create a 64x64 pixel art spritesheet with 4 frames for the player character (Pokemon trainer style)
+    const canvas = document.createElement('canvas');
+    canvas.width = 256; // 4 frames x 64px
+    canvas.height = 256; // 4 directions x 64px
+    const ctx = canvas.getContext('2d')!;
+    
+    // Function to draw a simple trainer sprite
+    const drawTrainer = (x: number, y: number, frame: number) => {
+      // Body (red jacket)
+      ctx.fillStyle = '#FF4444';
+      ctx.fillRect(x + 20, y + 32, 24, 20);
+      
+      // Pants (blue jeans)
+      ctx.fillStyle = '#4444FF';
+      ctx.fillRect(x + 20, y + 52, 24, 12);
+      
+      // Head
+      ctx.fillStyle = '#FFDBAC';
+      ctx.fillRect(x + 24, y + 20, 16, 16);
+      
+      // Hair (brown)
+      ctx.fillStyle = '#8B4513';
+      ctx.fillRect(x + 24, y + 20, 16, 8);
+      
+      // Hat (red cap)
+      ctx.fillStyle = '#FF0000';
+      ctx.fillRect(x + 22, y + 16, 20, 8);
+      ctx.fillRect(x + 20, y + 20, 24, 4);
+      
+      // Arms
+      ctx.fillStyle = '#FFDBAC';
+      if (frame % 2 === 0) {
+        ctx.fillRect(x + 16, y + 36, 4, 12);
+        ctx.fillRect(x + 44, y + 36, 4, 12);
+      } else {
+        ctx.fillRect(x + 16, y + 34, 4, 12);
+        ctx.fillRect(x + 44, y + 34, 4, 12);
+      }
+      
+      // Feet
+      ctx.fillStyle = '#333333';
+      if (frame % 2 === 0) {
+        ctx.fillRect(x + 22, y + 60, 8, 4);
+        ctx.fillRect(x + 34, y + 60, 8, 4);
+      } else {
+        ctx.fillRect(x + 20, y + 60, 8, 4);
+        ctx.fillRect(x + 36, y + 60, 8, 4);
+      }
+    };
+    
+    // Draw 4 frames for each direction (down, up, left, right)
+    for (let dir = 0; dir < 4; dir++) {
+      for (let frame = 0; frame < 4; frame++) {
+        drawTrainer(frame * 64, dir * 64, frame);
+      }
+    }
+    
+    // Load as spritesheet
+    this.load.spritesheet('player', canvas.toDataURL(), { frameWidth: 64, frameHeight: 64 });
+  }
+
+  private createSpiritsSprite() {
+    // Create colorful creature sprites (Pokemon style)
+    const canvas = document.createElement('canvas');
+    canvas.width = 576; // 9 spirits x 64px
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d')!;
+    
+    const spiritColors = [
+      '#FF6B35', // Fire - orange
+      '#4ECDC4', // Ice - cyan
+      '#FFD93D', // Electric - yellow
+      '#8B7355', // Earth - brown
+      '#4169E1', // Water - blue
+      '#95E1D3', // Air - mint
+      '#6BCB77', // Nature - green
+      '#2C2E43', // Dark - dark gray
+      '#FFB6B9'  // Light - pink
+    ];
+    
+    for (let i = 0; i < 9; i++) {
+      const x = i * 64;
+      // Draw a cute creature shape
+      ctx.fillStyle = spiritColors[i];
+      
+      // Body (round shape)
+      ctx.beginPath();
+      ctx.arc(x + 32, 38, 20, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Head
+      ctx.beginPath();
+      ctx.arc(x + 32, 22, 14, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Eyes
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(x + 26, 20, 4, 4);
+      ctx.fillRect(x + 34, 20, 4, 4);
+      
+      // Cute features (ears/horns based on type)
+      ctx.fillStyle = spiritColors[i];
+      if (i % 3 === 0) {
+        // Ears
+        ctx.beginPath();
+        ctx.moveTo(x + 20, 12);
+        ctx.lineTo(x + 24, 8);
+        ctx.lineTo(x + 26, 14);
+        ctx.closePath();
+        ctx.fill();
+        
+        ctx.beginPath();
+        ctx.moveTo(x + 44, 12);
+        ctx.lineTo(x + 40, 8);
+        ctx.lineTo(x + 38, 14);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    
+    // Load as spritesheet
+    this.load.spritesheet('spirits', canvas.toDataURL(), { frameWidth: 64, frameHeight: 64 });
+  }
+
+  private createEnemiesSprite() {
+    // Create enemy sprites
+    const canvas = document.createElement('canvas');
+    canvas.width = 320; // 5 enemies x 64px
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d')!;
+    
+    const enemyTypes = [
+      { color: '#6B8E23', name: 'goblin' },  // Olive green
+      { color: '#8B4513', name: 'orc' },     // Brown
+      { color: '#F0F0F0', name: 'skeleton' }, // White
+      { color: '#556B2F', name: 'troll' },   // Dark olive
+      { color: '#8B0000', name: 'demon' }    // Dark red
+    ];
+    
+    for (let i = 0; i < 5; i++) {
+      const x = i * 64;
+      ctx.fillStyle = enemyTypes[i].color;
+      
+      // Enemy body
+      ctx.fillRect(x + 20, 28, 24, 24);
+      
+      // Head
+      ctx.fillRect(x + 24, 16, 16, 16);
+      
+      // Evil eyes
+      ctx.fillStyle = '#FF0000';
+      ctx.fillRect(x + 26, 20, 3, 3);
+      ctx.fillRect(x + 35, 20, 3, 3);
+      
+      // Arms
+      ctx.fillStyle = enemyTypes[i].color;
+      ctx.fillRect(x + 16, 32, 4, 12);
+      ctx.fillRect(x + 44, 32, 4, 12);
+      
+      // Legs
+      ctx.fillRect(x + 22, 52, 8, 8);
+      ctx.fillRect(x + 34, 52, 8, 8);
+    }
+    
+    // Load as spritesheet
+    this.load.spritesheet('enemies', canvas.toDataURL(), { frameWidth: 64, frameHeight: 64 });
+  }
+
+  private createTilesetImage() {
+    // Create tileset for the world
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d')!;
+    
+    // Grass tile
+    ctx.fillStyle = '#228B22';
+    ctx.fillRect(0, 0, 32, 32);
+    ctx.fillStyle = '#32CD32';
+    for (let i = 0; i < 8; i++) {
+      ctx.fillRect(Math.random() * 28, Math.random() * 28, 4, 4);
+    }
+    
+    // Stone path
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(32, 0, 32, 32);
+    ctx.fillStyle = '#696969';
+    ctx.fillRect(34, 2, 28, 28);
+    
+    // Water
+    ctx.fillStyle = '#4169E1';
+    ctx.fillRect(64, 0, 32, 32);
+    ctx.fillStyle = '#1E90FF';
+    ctx.fillRect(66, 2, 28, 28);
+    
+    // Tree/wall
+    ctx.fillStyle = '#8B4513';
+    ctx.fillRect(96, 0, 32, 32);
+    ctx.fillStyle = '#228B22';
+    ctx.fillRect(98, 2, 28, 20);
+    
+    // Dirt
+    ctx.fillStyle = '#8B7355';
+    ctx.fillRect(128, 0, 32, 32);
+    
+    // Cave floor
+    ctx.fillStyle = '#2F4F4F';
+    ctx.fillRect(160, 0, 32, 32);
+    
+    // Lava
+    ctx.fillStyle = '#FF4500';
+    ctx.fillRect(192, 0, 32, 32);
+    ctx.fillStyle = '#FF6347';
+    ctx.fillRect(194, 2, 28, 28);
+    
+    // Castle floor
+    ctx.fillStyle = '#4B0082';
+    ctx.fillRect(224, 0, 32, 32);
+    ctx.fillStyle = '#6A0DAD';
+    ctx.fillRect(226, 2, 28, 28);
+    
+    // Load as image
+    this.load.image('tileset', canvas.toDataURL());
+  }
+
+  private createAnimations() {
+    // Player animations
+    this.anims.create({
+      key: 'player-idle-down',
+      frames: this.anims.generateFrameNumbers('player', { start: 0, end: 0 }),
+      frameRate: 1,
+      repeat: -1
+    });
+
+    this.anims.create({
+      key: 'player-walk-down',
+      frames: this.anims.generateFrameNumbers('player', { start: 0, end: 3 }),
+      frameRate: 8,
+      repeat: -1
+    });
+
+    this.anims.create({
+      key: 'player-walk-up',
+      frames: this.anims.generateFrameNumbers('player', { start: 4, end: 7 }),
+      frameRate: 8,
+      repeat: -1
+    });
+
+    this.anims.create({
+      key: 'player-walk-left',
+      frames: this.anims.generateFrameNumbers('player', { start: 8, end: 11 }),
+      frameRate: 8,
+      repeat: -1
+    });
+
+    this.anims.create({
+      key: 'player-walk-right',
+      frames: this.anims.generateFrameNumbers('player', { start: 12, end: 15 }),
+      frameRate: 8,
+      repeat: -1
+    });
+
+    // Spirit animations (simple idle)
+    for (let i = 0; i < 9; i++) {
+      this.anims.create({
+        key: `spirit-${i}`,
+        frames: [ { key: 'spirits', frame: i } ],
+        frameRate: 1,
+        repeat: -1
+      });
+    }
   }
 }

@@ -4,6 +4,7 @@ import { MainMenuScene } from './scenes/MainMenuScene';
 import { OverworldScene } from './scenes/OverworldScene';
 import { BattleScene } from './scenes/BattleScene';
 import { CaptureScene } from './scenes/CaptureScene';
+import { DemonKingBattle } from './scenes/DemonKingBattle';
 import { SaveSystem } from './systems/SaveSystem';
 
 export class GameManager extends Phaser.Events.EventEmitter {
@@ -51,7 +52,8 @@ export class GameManager extends Phaser.Events.EventEmitter {
         MainMenuScene,
         OverworldScene,
         BattleScene,
-        CaptureScene
+        CaptureScene,
+        DemonKingBattle
       ],
       input: {
         keyboard: true,

@@ -5,6 +5,7 @@ import { Enemy } from '../entities/Enemy';
 import { GameManager } from '../GameManager';
 import { DialogSystem } from '../systems/DialogSystem';
 import { SPIRITS_DATA, ENEMIES_DATA } from '../data/GameData';
+import { GAME_MAPS, MapZone } from '../data/Maps';
 
 export class OverworldScene extends Phaser.Scene {
   private player!: Player;
@@ -15,45 +16,45 @@ export class OverworldScene extends Phaser.Scene {
   private dialogSystem!: DialogSystem;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd!: any;
+  private currentMap!: MapZone;
+  private currentMapName!: string;
+  private tileSprites!: Phaser.GameObjects.Group;
+  private demonKing?: Phaser.Physics.Arcade.Sprite;
 
   constructor() {
     super({ key: 'OverworldScene' });
   }
 
-  create() {
+  create(data?: { mapName?: string; fromExit?: { x: number; y: number } }) {
     GameManager.getInstance().changeState('overworld');
 
-    // Create simple background
-    this.cameras.main.setBackgroundColor('#228B22'); // Forest green background
+    // Load the current map
+    const saveData = GameManager.getInstance().saveSystem.getSaveData();
+    this.currentMapName = data?.mapName || saveData?.currentZone || 'town';
+    this.currentMap = GAME_MAPS[this.currentMapName];
     
-    // Create some simple wall boundaries
-    const boundaries = this.physics.add.staticGroup();
-    
-    // Top wall
-    for (let i = 0; i < 60; i++) {
-      const wall = this.add.rectangle(i * 16, 0, 16, 16, 0x8B4513);
-      boundaries.add(wall);
+    if (!this.currentMap) {
+      this.currentMapName = 'town';
+      this.currentMap = GAME_MAPS.town;
     }
+
+    // Set background color based on zone
+    const bgColors: { [key: string]: string } = {
+      town: '#87CEEB',      // Sky blue
+      forest: '#228B22',    // Forest green
+      cave: '#2F4F4F',      // Dark slate gray
+      mountain: '#8B7355',  // Burlywood
+      castle: '#1a0033'     // Dark purple
+    };
+    this.cameras.main.setBackgroundColor(bgColors[this.currentMapName] || '#228B22');
     
-    // Bottom wall  
-    for (let i = 0; i < 60; i++) {
-      const wall = this.add.rectangle(i * 16, 49 * 16, 16, 16, 0x8B4513);
-      boundaries.add(wall);
-    }
+    // Create tile map
+    this.createTileMap();
     
-    // Left wall
-    for (let i = 0; i < 50; i++) {
-      const wall = this.add.rectangle(0, i * 16, 16, 16, 0x8B4513);
-      boundaries.add(wall);
-    }
-    
-    // Right wall
-    for (let i = 0; i < 50; i++) {
-      const wall = this.add.rectangle(59 * 16, i * 16, 16, 16, 0x8B4513);
-      boundaries.add(wall);
-    }
-    
-    this.tilemap = { widthInPixels: 60 * 16, heightInPixels: 50 * 16 } as any;
+    this.tilemap = { 
+      widthInPixels: this.currentMap.width * 32, 
+      heightInPixels: this.currentMap.height * 32 
+    } as any;
 
     // Create groups
     this.spirits = this.physics.add.group();
@@ -61,13 +62,9 @@ export class OverworldScene extends Phaser.Scene {
     this.npcs = this.physics.add.group();
 
     // Create player
-    this.player = new Player(this, 480, 320);
-    
-    // Load save data
-    const saveData = GameManager.getInstance().saveSystem.getSaveData();
-    if (saveData) {
-      this.player.setPosition(saveData.playerX || 480, saveData.playerY || 320);
-    }
+    const spawnX = data?.fromExit?.x || saveData?.playerX || this.currentMap.width * 16;
+    const spawnY = data?.fromExit?.y || saveData?.playerY || this.currentMap.height * 16;
+    this.player = new Player(this, spawnX, spawnY);
 
     // Create spirits in world
     this.spawnSpirits();
@@ -121,65 +118,56 @@ export class OverworldScene extends Phaser.Scene {
     const saveData = GameManager.getInstance().saveSystem.getSaveData();
     const capturedSpirits = saveData?.capturedSpirits || [];
 
-    SPIRITS_DATA.forEach((spiritData, index) => {
-      // Don't spawn if already captured
-      if (capturedSpirits.includes(index)) return;
-
-      const spirit = new Spirit(this, spiritData.x, spiritData.y, index);
+    // Spawn spirits for current map
+    this.currentMap.spirits?.forEach(spiritData => {
+      if (capturedSpirits.includes(spiritData.id)) return;
+      const spirit = new Spirit(this, spiritData.x * 32, spiritData.y * 32, spiritData.id);
       this.spirits.add(spirit.sprite);
     });
   }
 
   private spawnEnemies() {
-    ENEMIES_DATA.forEach(enemyData => {
-      const enemy = new Enemy(this, enemyData.x, enemyData.y, enemyData.type);
+    // Spawn enemies for current map
+    this.currentMap.enemies?.forEach(enemyData => {
+      const enemy = new Enemy(this, enemyData.x * 32, enemyData.y * 32, enemyData.type);
       this.enemies.add(enemy.sprite);
     });
+    
+    // Spawn Demon King if in castle
+    if (this.currentMap.boss && this.currentMapName === 'castle') {
+      const saveData = GameManager.getInstance().saveSystem.getSaveData();
+      // Only spawn if player has enough shards
+      if ((saveData?.relicShards || 0) >= 5) {
+        this.demonKing = this.physics.add.sprite(
+          this.currentMap.boss.x * 32, 
+          this.currentMap.boss.y * 32, 
+          'enemies', 
+          4
+        );
+        this.demonKing.setScale(2);
+        this.demonKing.setTint(0x8B0000);
+        this.demonKing.setData('isDemonKing', true);
+      }
+    }
   }
 
   private createNPCs() {
-    // Create simple NPCs using colored rectangles
-    const npc1 = this.physics.add.sprite(450, 300, '');
-    npc1.setSize(16, 16);
-    npc1.setDisplaySize(16, 16);
-    
-    // Draw a brown rectangle for NPC
-    const graphics1 = this.add.graphics();
-    graphics1.fillStyle(0x8B4513); // Brown color
-    graphics1.fillRect(-8, -8, 16, 16);
-    graphics1.generateTexture('npc1-texture', 16, 16);
-    npc1.setTexture('npc1-texture');
-    graphics1.destroy();
-    
-    npc1.setData('dialog', [
-      "Welcome to Ember Vale, young hero!",
-      "The Demon King grows stronger each day.",
-      "You must find the elemental spirits to stop him!"
-    ]);
-    this.npcs.add(npc1);
-
-    const npc2 = this.physics.add.sprite(500, 280, '');
-    npc2.setSize(16, 16);
-    npc2.setDisplaySize(16, 16);
-    
-    // Draw a purple rectangle for NPC
-    const graphics2 = this.add.graphics();
-    graphics2.fillStyle(0x9370DB); // Purple color
-    graphics2.fillRect(-8, -8, 16, 16);
-    graphics2.generateTexture('npc2-texture', 16, 16);
-    npc2.setTexture('npc2-texture');
-    graphics2.destroy();
-    
-    npc2.setData('dialog', [
-      "I've heard spirits can be found in the ancient ruins.",
-      "Be careful - they won't come to you willingly!"
-    ]);
-    this.npcs.add(npc2);
+    // Create NPCs for current map
+    this.currentMap.npcs?.forEach((npcData, index) => {
+      const npc = this.physics.add.sprite(npcData.x * 32, npcData.y * 32, 'player', 0);
+      npc.setScale(0.8);
+      npc.setTint(0x8B4513); // Brown tint for NPCs
+      npc.setData('dialog', npcData.dialog);
+      this.npcs.add(npc);
+    });
   }
 
   private setupCollisions() {
-    // Player vs boundaries (walls) - handled by world bounds
-    // Collision will be handled automatically by setCollideWorldBounds
+    // Player vs walls
+    const walls = this.physics.world.staticBodies;
+    if (walls.size > 0) {
+      this.physics.add.collider(this.player.sprite, walls);
+    }
 
     // Player vs spirits (capture opportunity)
     this.physics.add.overlap(this.player.sprite, this.spirits, (player, spirit) => {
@@ -198,6 +186,22 @@ export class OverworldScene extends Phaser.Scene {
         this.dialogSystem.startDialog(npcSprite.getData('dialog'));
       }
     });
+    
+    // Player vs Demon King
+    if (this.demonKing) {
+      this.physics.add.overlap(this.player.sprite, this.demonKing, () => {
+        this.scene.start('DemonKingBattle');
+      });
+    }
+    
+    // Check for map transitions
+    this.currentMap.exits.forEach(exit => {
+      const exitZone = this.add.zone(exit.x * 32, exit.y * 32, 32, 32);
+      this.physics.world.enable(exitZone);
+      this.physics.add.overlap(this.player.sprite, exitZone, () => {
+        this.transitionToMap(exit.to, exit.fromX, exit.fromY);
+      });
+    });
   }
 
   private startCapture(spiritSprite: Phaser.Physics.Arcade.Sprite) {
@@ -215,7 +219,78 @@ export class OverworldScene extends Phaser.Scene {
     if (saveData) {
       saveData.playerX = this.player.sprite.x;
       saveData.playerY = this.player.sprite.y;
+      saveData.currentZone = this.currentMapName;
       GameManager.getInstance().saveSystem.saveGame();
     }
+  }
+  
+  private createTileMap() {
+    const tileSize = 32;
+    this.tileSprites = this.add.group();
+    const boundaries = this.physics.add.staticGroup();
+    
+    // Tile color mapping
+    const tileColors: { [key: number]: number } = {
+      0: 0x228B22, // Grass - green
+      1: 0x808080, // Path - gray
+      2: 0x4169E1, // Water - blue
+      3: 0x8B4513, // Tree/wall - brown
+      4: 0x8B7355, // Dirt - sandy brown
+      5: 0x2F4F4F, // Cave floor - dark gray
+      6: 0xFF4500, // Lava - orange red
+      7: 0x4B0082  // Castle floor - indigo
+    };
+    
+    for (let y = 0; y < this.currentMap.height; y++) {
+      for (let x = 0; x < this.currentMap.width; x++) {
+        const tileIndex = this.currentMap.tileData[y][x];
+        const worldX = x * tileSize;
+        const worldY = y * tileSize;
+        
+        const tile = this.add.rectangle(
+          worldX + tileSize/2, 
+          worldY + tileSize/2, 
+          tileSize, 
+          tileSize, 
+          tileColors[tileIndex] || 0x228B22
+        );
+        
+        // Add texture variation for grass
+        if (tileIndex === 0 && Math.random() < 0.1) {
+          const grass = this.add.rectangle(
+            worldX + Math.random() * tileSize,
+            worldY + Math.random() * tileSize,
+            4, 4, 0x32CD32
+          );
+          this.tileSprites.add(grass);
+        }
+        
+        this.tileSprites.add(tile);
+        
+        // Add collision for walls/trees/water
+        if (tileIndex === 2 || tileIndex === 3 || tileIndex === 6) {
+          const wall = this.add.rectangle(
+            worldX + tileSize/2,
+            worldY + tileSize/2,
+            tileSize,
+            tileSize
+          );
+          boundaries.add(wall);
+          wall.setVisible(false);
+        }
+      }
+    }
+  }
+  
+  private transitionToMap(mapName: string, exitX?: number, exitY?: number) {
+    // Fade out
+    this.cameras.main.fade(500, 0, 0, 0);
+    
+    this.time.delayedCall(500, () => {
+      this.scene.restart({ 
+        mapName, 
+        fromExit: exitX && exitY ? { x: exitX * 32, y: exitY * 32 } : undefined 
+      });
+    });
   }
 }

@@ -8,34 +8,23 @@ export class Enemy {
 
   constructor(scene: Phaser.Scene, x: number, y: number, enemyType: string) {
     this.scene = scene;
+    const enemyTypeIndex = ['goblin', 'orc', 'skeleton', 'troll', 'demon'].indexOf(enemyType);
+    const frameIndex = enemyTypeIndex >= 0 ? enemyTypeIndex : 0;
+    
     this.enemyData = {
       type: enemyType,
-      hp: 30,
-      attack: 8,
-      defense: 5,
-      spriteFrame: 0
+      hp: enemyType === 'demon' ? 60 : 30,
+      attack: enemyType === 'demon' ? 15 : 8,
+      defense: enemyType === 'demon' ? 10 : 5,
+      spriteFrame: frameIndex
     };
     
-    // Create a simple colored rectangle for enemies
-    this.sprite = scene.physics.add.sprite(x, y, '');
-    this.sprite.setSize(16, 16);
-    this.sprite.setDisplaySize(16, 16);
-    
-    // Draw a red rectangle for enemy
-    const graphics = scene.add.graphics();
-    graphics.fillStyle(0xff4444); // Red color
-    graphics.fillRect(-8, -8, 16, 16);
-    graphics.generateTexture('enemy-texture', 16, 16);
-    this.sprite.setTexture('enemy-texture');
+    this.sprite = scene.physics.add.sprite(x, y, 'enemies', frameIndex);
+    this.sprite.setScale(0.8);
     this.sprite.setCollideWorldBounds(true);
-    graphics.destroy();
     
     this.sprite.setData('enemyData', this.enemyData);
     this.sprite.setData('enemyInstance', this);
-    
-    // Set random tint for variety
-    const tints = [0xff6b6b, 0x4ecdc4, 0x45b7d1, 0xf9ca24, 0xf0932b];
-    this.sprite.setTint(tints[Math.floor(Math.random() * tints.length)]);
   }
 
   update() {
