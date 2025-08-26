@@ -724,32 +724,12 @@ export class OverworldScene extends Phaser.Scene {
         repeat: -1
       });
       
-      // Add text label positioned properly relative to portal
-      // For town map, the exit is at x:10, y:14 (bottom center)
-      let labelY: number;
-      let labelX: number = exitX; // Default to same X as portal
-      
-      if (exit.y === 0) {
-        // North exit - label below portal
-        labelY = exitY + 25;
-      } else if (exit.y >= this.currentMap.height - 1) {
-        // South exit - label above portal  
-        labelY = exitY - 30;
-      } else if (exit.x === 0) {
-        // West exit - label to the right
-        labelY = exitY;
-        labelX = exitX + 35;
-      } else if (exit.x >= this.currentMap.width - 1) {
-        // East exit - label to the left
-        labelY = exitY;
-        labelX = exitX - 35;
-      } else {
-        // Center exit - label above
-        labelY = exitY - 25;
-      }
-      
+      // Add text label - precise positioning
       const toZone = GAME_MAPS[exit.to]?.displayName || exit.to;
-      const exitLabel = this.add.text(labelX, labelY, toZone, {
+      
+      // For the town exit specifically (x:10, y:14 = bottom path)
+      // Position label above the portal
+      const exitLabel = this.add.text(exitX, exitY - 32, toZone, {
         fontSize: '14px',
         fontFamily: 'monospace',
         color: '#ffffff',
@@ -758,8 +738,13 @@ export class OverworldScene extends Phaser.Scene {
         backgroundColor: '#000000',
         padding: { x: 4, y: 2 }
       });
+      
+      // Ensure perfect center alignment
       exitLabel.setOrigin(0.5, 0.5);
-      exitLabel.setDepth(100); // Ensure text appears above other elements
+      exitLabel.setDepth(100);
+      
+      // Log for debugging
+      console.log(`Exit "${toZone}" at portal (${exitX}, ${exitY}), label at (${exitX}, ${exitY - 32})`);
     });
   }
   
