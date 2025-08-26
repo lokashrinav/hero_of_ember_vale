@@ -5,6 +5,7 @@ import { SPIRITS_DATA } from '../data/GameData';
 export class BattleSystem {
   private scene: Phaser.Scene;
   private enemyData: any;
+  private enemyMaxHP: number;
   private playerParty: any[] = [];
   private currentTurn = 0; // 0 = player, 1 = enemy
   private battleState = 'active'; // 'active', 'ended'
@@ -12,6 +13,7 @@ export class BattleSystem {
   constructor(scene: Phaser.Scene, enemyData: any) {
     this.scene = scene;
     this.enemyData = enemyData;
+    this.enemyMaxHP = enemyData.hp; // Store max HP for health bar calculation
     this.setupPlayerParty();
   }
 
@@ -40,9 +42,15 @@ export class BattleSystem {
 
     // Calculate damage
     const damage = this.calculateDamage(spirit.attack, this.enemyData.defense);
-    this.enemyData.hp -= damage;
+    this.enemyData.hp = Math.max(0, this.enemyData.hp - damage);
 
-    console.log(`${spirit.name} attacks for ${damage} damage!`);
+    console.log(`${spirit.name} attacks for ${damage} damage! Enemy HP: ${this.enemyData.hp}/${this.enemyMaxHP}`);
+    
+    // Update the UI with new HP values
+    (this.scene as any).updateUI({
+      enemyHP: this.enemyData.hp,
+      enemyMaxHP: this.enemyMaxHP
+    });
     
     // Show damage text
     const { width, height } = this.scene.cameras.main;

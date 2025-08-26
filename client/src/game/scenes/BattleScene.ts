@@ -90,7 +90,9 @@ export class BattleScene extends Phaser.Scene {
       
       // Enemy HP bar
       const hpBg = this.add.rectangle(width - 200, height / 2 - 60, 120, 12, 0x333333);
-      const hpBar = this.add.rectangle(width - 200 - 55, height / 2 - 60, 110, 8, 0xff0000);
+      const hpBar = this.add.rectangle(width - 200, height / 2 - 60, 110, 8, 0xff0000);
+      hpBar.name = 'enemyHPBar';
+      (hpBar as any).maxWidth = 110;
       this.uiElements.push(hpBg, hpBar);
     }
 
@@ -120,8 +122,20 @@ export class BattleScene extends Phaser.Scene {
   }
 
   public updateUI(battleData: any) {
-    // Update HP bars and battle state
-    // This will be called by the battle system
+    // Update enemy HP bar
+    const hpBar = this.children.getByName('enemyHPBar') as Phaser.GameObjects.Rectangle;
+    if (hpBar && battleData.enemyHP !== undefined && battleData.enemyMaxHP !== undefined) {
+      const hpPercent = Math.max(0, battleData.enemyHP / battleData.enemyMaxHP);
+      const maxWidth = (hpBar as any).maxWidth || 110;
+      hpBar.width = maxWidth * hpPercent;
+    }
+    
+    // Update player spirit HP bars if needed
+    if (battleData.playerSpirits) {
+      battleData.playerSpirits.forEach((spirit: any, index: number) => {
+        // Update player HP bars here if needed
+      });
+    }
   }
 
   public endBattle(victory: boolean, rewards?: any) {
