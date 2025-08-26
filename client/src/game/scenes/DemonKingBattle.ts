@@ -34,9 +34,8 @@ export class DemonKingBattle extends Phaser.Scene {
     });
 
     // Create Demon King sprite (large and menacing)
-    this.demonKingSprite = this.add.sprite(width / 2, 150, 'enemies', 4);
+    this.demonKingSprite = this.add.sprite(width / 2, 150, 'enemies', 5);
     this.demonKingSprite.setScale(4);
-    this.demonKingSprite.setTint(0x8B0000);
     
     // Add pulsing effect to Demon King
     this.tweens.add({

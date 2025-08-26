@@ -197,10 +197,9 @@ export class OverworldScene extends Phaser.Scene {
           bossX, 
           bossY - 8, 
           'enemies', 
-          4
+          5  // Use the new demon king sprite at index 5
         );
         this.demonKing.setScale(2.5);
-        this.demonKing.setTint(0x8B0000);
         this.demonKing.setData('isDemonKing', true);
         this.demonKing.setData('hasSpoken', false);
         
@@ -488,7 +487,7 @@ export class OverworldScene extends Phaser.Scene {
       this.cameras.main.width,
       this.cameras.main.height,
       0x000000,
-      0.5
+      0.7
     ).setScrollFactor(0);
     
     // Create dialogue box
@@ -525,6 +524,18 @@ export class OverworldScene extends Phaser.Scene {
       }
     ).setOrigin(0.5).setScrollFactor(0);
     
+    // Press SPACE to continue prompt
+    const promptText = this.add.text(
+      this.cameras.main.width / 2,
+      this.cameras.main.height - 30,
+      'Press SPACE to continue...',
+      {
+        fontSize: '14px',
+        fontFamily: 'monospace',
+        color: '#666666'
+      }
+    ).setOrigin(0.5).setScrollFactor(0);
+    
     // Camera shake for dramatic effect
     this.cameras.main.shake(200, 0.01);
     
@@ -539,22 +550,15 @@ export class OverworldScene extends Phaser.Scene {
         overlay.destroy();
         dialogBox.destroy();
         dialogText.destroy();
+        promptText.destroy();
         (this.player as any).speed = playerSpeed;
+        spaceKey?.destroy();
       }
     };
     
-    // Advance dialogue on space or automatically
+    // Only advance on SPACE key press
     const spaceKey = this.input.keyboard?.addKey('SPACE');
     spaceKey?.on('down', nextDialog);
-    
-    // Auto-advance after delay
-    for (let i = 1; i < dialogues.length + 1; i++) {
-      this.time.delayedCall(i * 2500, () => {
-        if (dialogIndex === i - 1) {
-          nextDialog();
-        }
-      });
-    }
   }
   
   private transitionToMap(mapName: string, exitX?: number, exitY?: number) {

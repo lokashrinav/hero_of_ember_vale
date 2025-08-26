@@ -267,7 +267,7 @@ export class BootScene extends Phaser.Scene {
   private createEnemiesSprite() {
     // Create enemy sprites
     const canvas = document.createElement('canvas');
-    canvas.width = 320; // 5 enemies x 64px
+    canvas.width = 384; // 6 enemies x 64px (including Demon King)
     canvas.height = 64;
     const ctx = canvas.getContext('2d')!;
     
@@ -303,6 +303,112 @@ export class BootScene extends Phaser.Scene {
       ctx.fillRect(x + 22, 52, 8, 8);
       ctx.fillRect(x + 34, 52, 8, 8);
     }
+    
+    
+    // Draw DEMON KING at index 5 - Ultra menacing black and red demon
+    const dkX = 5 * 64;
+    
+    // Giant demon horns (curved and imposing)
+    ctx.fillStyle = '#1a0000';
+    ctx.fillRect(dkX + 18, 10, 6, 10);
+    ctx.fillRect(dkX + 40, 10, 6, 10);
+    ctx.fillRect(dkX + 16, 8, 6, 6);
+    ctx.fillRect(dkX + 42, 8, 6, 6);
+    ctx.fillRect(dkX + 14, 6, 5, 4);
+    ctx.fillRect(dkX + 45, 6, 5, 4);
+    // Horn tips glowing red
+    ctx.fillStyle = '#ff0000';
+    ctx.fillRect(dkX + 14, 4, 4, 3);
+    ctx.fillRect(dkX + 46, 4, 4, 3);
+    
+    // Massive demonic head (pure black)
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(dkX + 20, 14, 24, 20);
+    
+    // Glowing red eyes (large and terrifying)
+    ctx.fillStyle = '#ff0000';
+    ctx.fillRect(dkX + 23, 18, 7, 5);
+    ctx.fillRect(dkX + 34, 18, 7, 5);
+    // Inner eye glow
+    ctx.fillStyle = '#ffff00';
+    ctx.fillRect(dkX + 25, 20, 3, 2);
+    ctx.fillRect(dkX + 36, 20, 3, 2);
+    
+    // Evil grin with fangs
+    ctx.fillStyle = '#8b0000';
+    ctx.fillRect(dkX + 26, 26, 12, 4);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(dkX + 26, 26, 3, 3);
+    ctx.fillRect(dkX + 35, 26, 3, 3);
+    ctx.fillRect(dkX + 29, 28, 2, 2);
+    ctx.fillRect(dkX + 33, 28, 2, 2);
+    
+    // Massive muscular body (black with red armor)
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(dkX + 16, 34, 32, 20);
+    // Red armor chest piece
+    ctx.fillStyle = '#8b0000';
+    ctx.fillRect(dkX + 22, 36, 20, 14);
+    // Black armor details
+    ctx.fillStyle = '#1a0000';
+    ctx.fillRect(dkX + 24, 38, 16, 2);
+    ctx.fillRect(dkX + 24, 42, 16, 2);
+    ctx.fillRect(dkX + 24, 46, 16, 2);
+    // Central emblem
+    ctx.fillStyle = '#ff0000';
+    ctx.fillRect(dkX + 30, 40, 4, 4);
+    
+    // Massive demon wings
+    ctx.fillStyle = '#000000';
+    // Left wing
+    ctx.fillRect(dkX + 6, 30, 10, 20);
+    ctx.fillRect(dkX + 2, 32, 8, 16);
+    ctx.fillRect(dkX, 34, 6, 12);
+    // Right wing  
+    ctx.fillRect(dkX + 48, 30, 10, 20);
+    ctx.fillRect(dkX + 54, 32, 8, 16);
+    ctx.fillRect(dkX + 58, 34, 6, 12);
+    // Wing membranes (dark red)
+    ctx.fillStyle = '#4b0000';
+    ctx.fillRect(dkX + 8, 33, 6, 14);
+    ctx.fillRect(dkX + 50, 33, 6, 14);
+    ctx.fillRect(dkX + 4, 35, 4, 10);
+    ctx.fillRect(dkX + 56, 35, 4, 10);
+    
+    // Muscular arms with claws
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(dkX + 10, 36, 8, 16);
+    ctx.fillRect(dkX + 46, 36, 8, 16);
+    // Red clawed hands
+    ctx.fillStyle = '#8b0000';
+    ctx.fillRect(dkX + 8, 50, 6, 4);
+    ctx.fillRect(dkX + 50, 50, 6, 4);
+    // Sharp claws
+    ctx.fillStyle = '#ff0000';
+    ctx.fillRect(dkX + 7, 52, 2, 3);
+    ctx.fillRect(dkX + 10, 52, 2, 3);
+    ctx.fillRect(dkX + 13, 52, 2, 3);
+    ctx.fillRect(dkX + 49, 52, 2, 3);
+    ctx.fillRect(dkX + 52, 52, 2, 3);
+    ctx.fillRect(dkX + 55, 52, 2, 3);
+    
+    // Powerful demon legs
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(dkX + 20, 54, 10, 8);
+    ctx.fillRect(dkX + 34, 54, 10, 8);
+    // Hooved feet (red)
+    ctx.fillStyle = '#8b0000';
+    ctx.fillRect(dkX + 18, 60, 14, 4);
+    ctx.fillRect(dkX + 32, 60, 14, 4);
+    
+    // Demon tail with spaded tip
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(dkX + 44, 48, 10, 4);
+    ctx.fillRect(dkX + 52, 50, 8, 3);
+    // Spaded tail tip
+    ctx.fillStyle = '#8b0000';
+    ctx.fillRect(dkX + 58, 49, 6, 5);
+    ctx.fillRect(dkX + 60, 47, 4, 9);
     
     // Load as spritesheet
     this.load.spritesheet('enemies', canvas.toDataURL(), { frameWidth: 64, frameHeight: 64 });
