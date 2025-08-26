@@ -394,13 +394,18 @@ export class OverworldScene extends Phaser.Scene {
       this.add.rectangle(houseX + 48, houseY, 4, 64, 0x8B4513); // Right beam
       this.add.rectangle(houseX, houseY, 4, 60, 0x8B4513); // Center beam
       
-      // Beautiful thatched roof
-      this.add.polygon(houseX, houseY - 40, [-60, 20, 60, 20, 0, -15], 0xD2691E);
-      this.add.polygon(houseX, houseY - 42, [-58, 18, 58, 18, 0, -13], 0xDEB887);
-      // Roof detail lines
-      for (let i = -2; i <= 2; i++) {
-        this.add.rectangle(houseX + i * 20, houseY - 35, 2, 25, 0xCD853F);
+      // Beautiful thatched roof with better design
+      // Main roof shape (triangle)
+      this.add.polygon(houseX, houseY - 35, [-55, 20, 55, 20, 0, -25], 0xB8860B);
+      // Layered thatch effect
+      for (let i = 0; i < 4; i++) {
+        const offset = i * 5;
+        this.add.polygon(houseX, houseY - 38 + offset, 
+          [-52 + i*2, 18 - offset, 52 - i*2, 18 - offset, 0, -22 + offset], 
+          i % 2 === 0 ? 0xD2B48C : 0xDEB887);
       }
+      // Roof edge detail
+      this.add.rectangle(houseX, houseY - 20, 110, 3, 0x8B4513);
       
       // Stone chimney with better smoke
       this.add.rectangle(houseX + 35, houseY - 35, 16, 30, 0x808080);

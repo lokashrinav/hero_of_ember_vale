@@ -269,7 +269,7 @@ export class BootScene extends Phaser.Scene {
     motherCtx.fillStyle = '#000000';
     motherCtx.fillRect(30, 26, 4, 1);
     
-    this.load.texture('mother', motherCanvas.toDataURL());
+    this.textures.addBase64('mother', motherCanvas.toDataURL());
     
     // Create father sprite
     const fatherCanvas = document.createElement('canvas');
@@ -324,7 +324,7 @@ export class BootScene extends Phaser.Scene {
     fatherCtx.fillRect(27, 20, 4, 1);
     fatherCtx.fillRect(33, 20, 4, 1);
     
-    this.load.texture('father', fatherCanvas.toDataURL());
+    this.textures.addBase64('father', fatherCanvas.toDataURL());
   }
 
   private createSpiritsSprite() {
