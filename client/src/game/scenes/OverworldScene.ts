@@ -155,6 +155,31 @@ export class OverworldScene extends Phaser.Scene {
         this.transitionToMap('mountain');
       });
     });
+    
+    // Treasure room cheat: Press R to go directly to treasure room from anywhere
+    this.input.keyboard?.on('keydown-R', () => {
+      this.sound.stopAll();
+      this.cameras.main.flash(500, 255, 215, 0);
+      
+      // Show cheat notification
+      const cheatText = this.add.text(
+        this.cameras.main.width / 2, 
+        100, 
+        'CHEAT: Portal to Treasure Room!', 
+        {
+          fontSize: '24px',
+          fontFamily: 'monospace',
+          color: '#FFD700',
+          stroke: '#000000',
+          strokeThickness: 3
+        }
+      ).setOrigin(0.5).setScrollFactor(0);
+      
+      this.time.delayedCall(500, () => {
+        cheatText.destroy();
+        this.scene.start('TreasureRoomScene');
+      });
+    });
 
     // Setup physics world bounds to match the map size
     this.physics.world.setBounds(0, 0, this.tilemap.widthInPixels, this.tilemap.heightInPixels);
