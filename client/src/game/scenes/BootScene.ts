@@ -556,6 +556,10 @@ export class BootScene extends Phaser.Scene {
     ctx.fillRect(javX + 28, 22, 2, 2);
     ctx.fillRect(javX + 34, 22, 2, 2);
     
+    // Confident smile
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(javX + 30, 27, 4, 1);
+    
     // Blue military uniform body
     ctx.fillStyle = '#1E3A8A';
     ctx.fillRect(javX + 22, 30, 20, 20);
@@ -582,10 +586,20 @@ export class BootScene extends Phaser.Scene {
     ctx.fillRect(javX + 18, 32, 4, 12);
     ctx.fillRect(javX + 42, 32, 4, 12);
     
-    // Hands
+    // Right hand holding sword
     ctx.fillStyle = '#FFDBAC';
     ctx.fillRect(javX + 18, 44, 4, 4);
     ctx.fillRect(javX + 42, 44, 4, 4);
+    
+    // SWORD in right hand
+    // Silver blade
+    ctx.fillStyle = '#C0C0C0';
+    ctx.fillRect(javX + 43, 30, 2, 20);
+    ctx.fillRect(javX + 42, 28, 4, 2);
+    // Gold hilt
+    ctx.fillStyle = '#FFD700';
+    ctx.fillRect(javX + 42, 42, 4, 4);
+    ctx.fillRect(javX + 40, 43, 8, 2);
     
     // Blue uniform pants
     ctx.fillStyle = '#1E3A8A';
@@ -613,10 +627,19 @@ export class BootScene extends Phaser.Scene {
     ctx.fillStyle = '#FFDBAC';
     ctx.fillRect(lloydX + 26, 22, 12, 10);
     
-    // Eyes
+    // Evil narrow eyes
     ctx.fillStyle = '#000000';
-    ctx.fillRect(lloydX + 28, 24, 2, 2);
-    ctx.fillRect(lloydX + 34, 24, 2, 2);
+    ctx.fillRect(lloydX + 28, 24, 3, 1);
+    ctx.fillRect(lloydX + 33, 24, 3, 1);
+    // Eye pupils (glinting)
+    ctx.fillStyle = '#8B0000';
+    ctx.fillRect(lloydX + 29, 24, 1, 1);
+    ctx.fillRect(lloydX + 34, 24, 1, 1);
+    
+    // Evil smirk
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(lloydX + 29, 28, 6, 1);
+    ctx.fillRect(lloydX + 34, 27, 2, 2);
     
     // Brown overcoat
     ctx.fillStyle = '#654321';
