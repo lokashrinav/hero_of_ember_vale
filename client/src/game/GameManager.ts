@@ -6,6 +6,7 @@ import { BattleScene } from './scenes/BattleScene';
 import { CaptureScene } from './scenes/CaptureScene';
 import { DemonKingBattle } from './scenes/DemonKingBattle';
 import { TreasureRoomScene } from './scenes/TreasureRoomScene';
+import { PartyMenuScene } from './scenes/PartyMenuScene';
 import { SaveSystem } from './systems/SaveSystem';
 
 export class GameManager extends Phaser.Events.EventEmitter {
@@ -55,7 +56,8 @@ export class GameManager extends Phaser.Events.EventEmitter {
         BattleScene,
         CaptureScene,
         DemonKingBattle,
-        TreasureRoomScene
+        TreasureRoomScene,
+        PartyMenuScene
       ],
       input: {
         keyboard: true,

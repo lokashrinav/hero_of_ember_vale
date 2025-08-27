@@ -87,6 +87,12 @@ export class OverworldScene extends Phaser.Scene {
     this.cursors = this.input.keyboard?.createCursorKeys()!;
     this.wasd = this.input.keyboard?.addKeys('W,S,A,D')!;
     
+    // Press TAB to open party management
+    this.input.keyboard?.on('keydown-TAB', () => {
+      this.scene.pause();
+      this.scene.launch('PartyMenuScene');
+    });
+    
     // Cheat code: Press G to get 5 relic shards instantly
     this.input.keyboard?.on('keydown-G', () => {
       const saveData = GameManager.getInstance().saveSystem.getSaveData();
@@ -201,6 +207,16 @@ export class OverworldScene extends Phaser.Scene {
     
     // Create UI elements
     this.createUI();
+    
+    // Add TAB instruction (bottom center)
+    this.add.text(this.cameras.main.width / 2, this.cameras.main.height - 20, 
+      'Press TAB to manage spirits', {
+      fontSize: '14px',
+      fontFamily: 'monospace',
+      color: '#90EE90',
+      stroke: '#000000',
+      strokeThickness: 2
+    }).setOrigin(0.5, 1).setScrollFactor(0);
     
     // Show special instruction when entering Whispering Woods
     if (data?.showInstructions && this.currentMapName === 'forest') {
