@@ -254,7 +254,7 @@ export class BattleSystem {
   private calculateDamage(attack: number, defense: number): number {
     // Check if hero has mom's lunch boost
     const saveData = GameManager.getInstance().saveSystem.getSaveData();
-    const lunchBoost = saveData?.hasLunchBoost ? 2 : 1; // Double damage with lunch boost!
+    const lunchBoost = saveData?.hasLunchBoost ? 5 : 1; // 5x damage with lunch boost!
     
     const baseDamage = Math.max(5, attack - defense + 10); // Minimum 5 damage, +10 bonus
     const variance = Math.random() * 0.4 + 0.8; // 0.8 to 1.2 multiplier
