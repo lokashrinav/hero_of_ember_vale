@@ -3,16 +3,16 @@ import { GameManager } from '../GameManager';
 import { DemonKingMusic } from '../audio/DemonKingMusic';
 
 export class TreasureRoomScene extends Phaser.Scene {
-  private lloydSprite!: Phaser.GameObjects.Sprite;
-  private javierSprite!: Phaser.GameObjects.Sprite;
-  private lloydShadow!: Phaser.GameObjects.Sprite;
-  private javierShadow!: Phaser.GameObjects.Sprite;
+  private waterSprite!: Phaser.GameObjects.Sprite;
+  private knightSprite!: Phaser.GameObjects.Sprite;
+  private waterShadow!: Phaser.GameObjects.Sprite;
+  private knightShadow!: Phaser.GameObjects.Sprite;
   private dialogText!: Phaser.GameObjects.Text;
   private phase = 0;
-  private lloydHP = 1500;
-  private javierHP = 1500;
-  private lloydMaxHP = 1500;
-  private javierMaxHP = 1500;
+  private waterHP = 1500;
+  private knightHP = 1500;
+  private waterMaxHP = 1500;
+  private knightMaxHP = 1500;
   private battleStarted = false;
   private heroHealthBar!: Phaser.GameObjects.Rectangle;
   private heroHealthText!: Phaser.GameObjects.Text;
@@ -43,36 +43,36 @@ export class TreasureRoomScene extends Phaser.Scene {
       });
     }
     
-    // --- Lord Lloyd's Frontera --- Using custom sprite at index 7
-    this.lloydSprite = this.add.sprite(width/2 - 100, 200, 'enemies', 7)
+    // --- Water Lord --- Using custom sprite at index 7
+    this.waterSprite = this.add.sprite(width/2 - 100, 200, 'enemies', 7)
       .setScale(4)
       .setVisible(true);
       // add a simple drop shadow via a duplicate underneath
-    this.lloydShadow = this.add.sprite(this.lloydSprite.x + 5, this.lloydSprite.y + 5, 'enemies', 7)
+    this.waterShadow = this.add.sprite(this.waterSprite.x + 5, this.waterSprite.y + 5, 'enemies', 7)
       .setScale(4)
       .setTint(0x000000, 0x000000, 0x000000, 0x000000)
       .setAlpha(0.4)
-      .setDepth(this.lloydSprite.depth - 1);
+      .setDepth(this.waterSprite.depth - 1);
 
-    // --- Sir Javier's Asrahan --- Using custom sprite at index 6
-    this.javierSprite = this.add.sprite(width/2 + 100, 200, 'enemies', 6)
+    // --- The Knight --- Using custom sprite at index 6
+    this.knightSprite = this.add.sprite(width/2 + 100, 200, 'enemies', 6)
       .setScale(4)
       .setVisible(true);
 
-    // drop shadow for Javier too
-    this.javierShadow = this.add.sprite(this.javierSprite.x + 5, this.javierSprite.y + 5, 'enemies', 6)
+    // drop shadow for Knight too
+    this.knightShadow = this.add.sprite(this.knightSprite.x + 5, this.knightSprite.y + 5, 'enemies', 6)
       .setScale(4)
       .setTint(0x000000, 0x000000, 0x000000, 0x000000)
       .setAlpha(0.4)
-      .setDepth(this.javierSprite.depth - 1);
+      .setDepth(this.knightSprite.depth - 1);
     
     // Add static glowing auras - VISIBLE
-    const lloydAura = this.add.circle(this.lloydSprite.x, this.lloydSprite.y, 70, 0xFFD700, 0.2);
-    const javierAura = this.add.circle(this.javierSprite.x, this.javierSprite.y, 70, 0x6666FF, 0.2);
+    const waterAura = this.add.circle(this.waterSprite.x, this.waterSprite.y, 70, 0xFFD700, 0.2);
+    const knightAura = this.add.circle(this.knightSprite.x, this.knightSprite.y, 70, 0x6666FF, 0.2);
     
     // Static glow effects for the auras
     this.tweens.add({
-      targets: [lloydAura, javierAura],
+      targets: [waterAura, knightAura],
       alpha: { from: 0.2, to: 0.4 },
       duration: 2000,
       yoyo: true,
@@ -80,8 +80,8 @@ export class TreasureRoomScene extends Phaser.Scene {
       ease: 'Sine.easeInOut'
     });
     
-    // Boss HP Bars - Lloyds
-    this.add.text(width / 4, 50, 'LLOYDS', {
+    // Boss HP Bars - Water
+    this.add.text(width / 4, 50, 'WATER', {
       fontSize: '28px',
       fontFamily: 'monospace',
       color: '#000000',
@@ -89,12 +89,12 @@ export class TreasureRoomScene extends Phaser.Scene {
       strokeThickness: 3
     }).setOrigin(0.5);
     
-    const lloydHpBarBg = this.add.rectangle(width / 4, 80, 300, 25, 0x333333);
-    const lloydHpBar = this.add.rectangle(width / 4, 80, 290, 20, 0xFF6600);
-    lloydHpBar.name = 'lloydHP';
+    const waterHpBarBg = this.add.rectangle(width / 4, 80, 300, 25, 0x333333);
+    const waterHpBar = this.add.rectangle(width / 4, 80, 290, 20, 0xFF6600);
+    waterHpBar.name = 'waterHP';
     
-    // Javiers HP Bar
-    this.add.text(3 * width / 4, 50, 'JAVIERS', {
+    // Knight HP Bar
+    this.add.text(3 * width / 4, 50, 'KNIGHT', {
       fontSize: '22px',
       fontFamily: 'monospace',
       color: '#000000',
@@ -102,9 +102,9 @@ export class TreasureRoomScene extends Phaser.Scene {
       strokeThickness: 3
     }).setOrigin(0.5);
     
-    const javierHpBarBg = this.add.rectangle(3 * width / 4, 80, 300, 25, 0x333333);
-    const javierHpBar = this.add.rectangle(3 * width / 4, 80, 290, 20, 0x6666FF);
-    javierHpBar.name = 'javierHP';
+    const knightHpBarBg = this.add.rectangle(3 * width / 4, 80, 300, 25, 0x333333);
+    const knightHpBar = this.add.rectangle(3 * width / 4, 80, 290, 20, 0x6666FF);
+    knightHpBar.name = 'knightHP';
     
     // Hero Health Bar
     const saveData = GameManager.getInstance().saveSystem.getSaveData();
@@ -149,17 +149,17 @@ export class TreasureRoomScene extends Phaser.Scene {
 
   private startTrueBattle() {
     const dialogs = [
-      "LLOYDS: Oh? Someone actually beat my decoy demon king?",
-      "LLOYDS: Tsk tsk. Do you know how much I invested in that guy?",
-      "JAVIERS: Young Master Lloydss, this is highly inappropriate.",
-      "LLOYDS: Quiet, Javiers! I'm trying to run a business here!",
-      "LLOYDS: Anyway, congratulations on finding my treasure room!",
-      "LLOYDS: Too bad it's all mine. I'm Lloyds Frontera, the REAL boss!",
-      "LLOYDS: Water is good! And so is making money from this dungeon!",
-      "JAVIERS: *sighs* Young Master, must you always be so dramatic?",
-      "LLOYDS: Javiers! Support me properly!",
-      "JAVIERS: ...As you wish, Young Master.",
-      "LLOYDS: Now then, let me show you my Construction Skills!"
+      "WATER: Oh? Someone actually beat my decoy demon king?",
+      "WATER: Tsk tsk. Do you know how much I invested in that guy?",
+      "KNIGHT: Master Water, this is highly inappropriate.",
+      "WATER: Quiet, Knight! I'm trying to run a business here!",
+      "WATER: Anyway, congratulations on finding my treasure room!",
+      "WATER: Too bad it's all mine. I'm Water, the REAL boss!",
+      "WATER: Water is good! And so is making money from this dungeon!",
+      "KNIGHT: *sighs* Master, must you always be so dramatic?",
+      "WATER: Knight! Support me properly!",
+      "KNIGHT: ...As you wish, Master.",
+      "WATER: Now then, let me show you my construction skills!"
     ];
 
     let dialogIndex = 0;
@@ -176,16 +176,16 @@ export class TreasureRoomScene extends Phaser.Scene {
           this.dialogText.setText(dialogs[dialogIndex]);
           
           // Make the speaker bounce
-          if (dialogs[dialogIndex].startsWith('LLOYD')) {
+          if (dialogs[dialogIndex].startsWith('WATER')) {
             this.tweens.add({
-              targets: this.lloydSprite,
+              targets: this.waterSprite,
               scale: 3.5,
               duration: 200,
               yoyo: true
             });
-          } else if (dialogs[dialogIndex].startsWith('JAVIER')) {
+          } else if (dialogs[dialogIndex].startsWith('KNIGHT')) {
             this.tweens.add({
-              targets: this.javierSprite,
+              targets: this.knightSprite,
               scale: 3.5,
               duration: 200,
               yoyo: true
@@ -204,11 +204,11 @@ export class TreasureRoomScene extends Phaser.Scene {
     this.inBattle = true;
     this.dialogText.setText('The TRUE final battle begins! Press SPACE to attack!');
     
-    // Ultimate cheat: Press L to win instantly (for Lloyd)
+    // Ultimate cheat: Press L to win instantly (for Water)
     this.input.keyboard?.once('keydown-L', () => {
-      this.dialogText.setText('*RP System Activated: Maximum Construction Points!*');
-      this.lloydHP = 0;
-      this.javierHP = 0;
+      this.dialogText.setText('*System Activated: Maximum Water Power!*');
+      this.waterHP = 0;
+      this.knightHP = 0;
       this.updateBossHP();
       this.cameras.main.flash(1000, 255, 215, 0);
       this.time.delayedCall(1000, () => {
@@ -223,52 +223,52 @@ export class TreasureRoomScene extends Phaser.Scene {
 
   private performAttack() {
     // Player attacks both bosses
-    const lloydDamage = 80 + Math.floor(Math.random() * 40);
-    const javierDamage = 60 + Math.floor(Math.random() * 30);
+    const waterDamage = 80 + Math.floor(Math.random() * 40);
+    const knightDamage = 60 + Math.floor(Math.random() * 30);
     
-    this.lloydHP -= lloydDamage;
-    this.javierHP -= javierDamage;
+    this.waterHP -= waterDamage;
+    this.knightHP -= knightDamage;
     this.updateBossHP();
     
     // Flash effect
     this.cameras.main.flash(200, 255, 255, 255);
     
-    // Lloyd and Javier argue mid-battle!
-    if (this.lloydHP < 800 && this.javierHP < 800 && this.phase === 2) {
+    // Water and Knight argue mid-battle!
+    if (this.waterHP < 800 && this.knightHP < 800 && this.phase === 2) {
       this.inBattle = false;
-      this.dialogText.setText("LLOYDS: Javiers! Why aren't you blocking properly?!");
+      this.dialogText.setText("WATER: Knight! Why aren't you blocking properly?!");
       
       this.time.delayedCall(1500, () => {
-        this.dialogText.setText("JAVIERS: Young Master, you told me to attack!");
+        this.dialogText.setText("KNIGHT: Master, you told me to attack!");
       });
       
       this.time.delayedCall(3000, () => {
-        this.dialogText.setText("LLOYDS: I said support me! That means do both!");
+        this.dialogText.setText("WATER: I said support me! That means do both!");
       });
       
       this.time.delayedCall(4500, () => {
-        this.dialogText.setText("JAVIERS: That's physically impossible, Young Master.");
+        this.dialogText.setText("KNIGHT: That's physically impossible, Master.");
       });
       
       this.time.delayedCall(6000, () => {
-        this.dialogText.setText("LLOYDS: Nothing's impossible with the power of money!");
+        this.dialogText.setText("WATER: Nothing's impossible with the power of water!");
       });
       
       this.time.delayedCall(7500, () => {
-        this.dialogText.setText("JAVIERS: *deep sigh* As you wish...");
+        this.dialogText.setText("KNIGHT: *deep sigh* As you wish...");
       });
       
       this.time.delayedCall(9000, () => {
-        this.dialogText.setText("LLOYDS: And remember - water is good for concentration!");
+        this.dialogText.setText("WATER: And remember - water is good for concentration!");
         this.inBattle = true;
         this.beginTrueCombat();
       });
       return;
     }
     
-    if (this.lloydHP <= 0 && this.javierHP <= 0) {
+    if (this.waterHP <= 0 && this.knightHP <= 0) {
       this.defeatTrueDemonKing();
-    } else if (this.lloydHP <= 0 || this.javierHP <= 0) {
+    } else if (this.waterHP <= 0 || this.knightHP <= 0) {
       // One boss defeated, show reaction but continue battle
       this.showBossDefeatReaction();
     } else {
@@ -280,14 +280,14 @@ export class TreasureRoomScene extends Phaser.Scene {
     this.phase++;
     
     const attacks = [
-      "LLOYDS: Behold! Intermediate Construction Skill!",
-      "JAVIERS: I will protect Young Master... reluctantly.",
-      "LLOYDS: Estate Development Technique!",
-      "LLOYDS: Tax Collection Ultimate Move!",
-      "JAVIERS: Young Master, that's not a real attack!",
-      "LLOYDS: Shut up and keep swinging, Javiers!",
-      "JAVIERS: *sighs deeply* Yes, Young Master.",
-      "LLOYDS: Remember, water is good! And so is profit!"
+      "WATER: Behold! Intermediate Construction Skill!",
+      "KNIGHT: I will protect Master Water... reluctantly.",
+      "WATER: Estate Development Technique!",
+      "WATER: Tax Collection Ultimate Move!",
+      "KNIGHT: Master, that's not a real attack!",
+      "WATER: Shut up and keep swinging, Knight!",
+      "KNIGHT: *sighs deeply* Yes, Master.",
+      "WATER: Remember, water is good! And so is profit!"
     ];
     
     this.dialogText.setText(attacks[this.phase % attacks.length]);
@@ -295,10 +295,10 @@ export class TreasureRoomScene extends Phaser.Scene {
     // Both bosses attack with combo
     const { width, height } = this.cameras.main;
     
-    // Lloyd shoots golden coins (his precious money!)
+    // Water shoots golden coins (his precious money!)
     for (let i = 0; i < 8; i++) {
       this.time.delayedCall(i * 150, () => {
-        const coin = this.add.circle(this.lloydSprite.x, this.lloydSprite.y, 15, 0xFFD700);
+        const coin = this.add.circle(this.waterSprite.x, this.waterSprite.y, 15, 0xFFD700);
         this.tweens.add({
           targets: coin,
           x: Math.random() * width,
@@ -311,7 +311,7 @@ export class TreasureRoomScene extends Phaser.Scene {
       });
     }
     
-    // Javiers' reluctant but deadly slash
+    // Knight's reluctant but deadly slash
     const slash = this.add.rectangle(width / 2, height - 200, width, 5, 0x6666FF, 0.8);
     this.tweens.add({
       targets: slash,
@@ -345,17 +345,17 @@ export class TreasureRoomScene extends Phaser.Scene {
   }
 
   private updateBossHP() {
-    const lloydHpBar = this.children.getByName('lloydHP') as Phaser.GameObjects.Rectangle;
-    const javierHpBar = this.children.getByName('javierHP') as Phaser.GameObjects.Rectangle;
+    const waterHpBar = this.children.getByName('waterHP') as Phaser.GameObjects.Rectangle;
+    const knightHpBar = this.children.getByName('knightHP') as Phaser.GameObjects.Rectangle;
     
-    if (lloydHpBar) {
-      const lloydPercent = Math.max(0, this.lloydHP / this.lloydMaxHP);
-      lloydHpBar.width = 290 * lloydPercent;
+    if (waterHpBar) {
+      const waterPercent = Math.max(0, this.waterHP / this.waterMaxHP);
+      waterHpBar.width = 290 * waterPercent;
     }
     
-    if (javierHpBar) {
-      const javierPercent = Math.max(0, this.javierHP / this.javierMaxHP);
-      javierHpBar.width = 290 * javierPercent;
+    if (knightHpBar) {
+      const knightPercent = Math.max(0, this.knightHP / this.knightMaxHP);
+      knightHpBar.width = 290 * knightPercent;
     }
   }
 
@@ -373,10 +373,10 @@ export class TreasureRoomScene extends Phaser.Scene {
     DemonKingMusic.stop();
     
     // Epic defeat sequence - different messages based on who dies first
-    if (this.lloydHP <= 0 && this.javierHP > 0) {
-      this.dialogText.setText("LLOYDS: My construction points! My money! NOOOOO!");
+    if (this.waterHP <= 0 && this.knightHP > 0) {
+      this.dialogText.setText("WATER: My construction points! My money! NOOOOO!");
       this.tweens.add({
-        targets: this.lloydSprite,
+        targets: this.waterSprite,
         scale: 0,
         rotation: Math.PI * 6,
         alpha: 0,
@@ -384,15 +384,15 @@ export class TreasureRoomScene extends Phaser.Scene {
       });
       
       this.time.delayedCall(500, () => {
-        this.dialogText.setText("JAVIERS: Young Master Lloyds! I will avenge you!");
-        // Javier becomes more powerful when Lloyd falls
-        this.javierHP = Math.min(this.javierMaxHP, this.javierHP + 300);
+        this.dialogText.setText("KNIGHT: Master Water! I will avenge you!");
+        // Knight becomes more powerful when Water falls
+        this.knightHP = Math.min(this.knightMaxHP, this.knightHP + 300);
         this.updateBossHP();
       });
-    } else if (this.javierHP <= 0 && this.lloydHP > 0) {
-      this.dialogText.setText("JAVIERS: I have failed... Young Master...");
+    } else if (this.knightHP <= 0 && this.waterHP > 0) {
+      this.dialogText.setText("KNIGHT: I have failed... Master Water...");
       this.tweens.add({
-        targets: this.javierSprite,
+        targets: this.knightSprite,
         scale: 0,
         rotation: -Math.PI * 6,
         alpha: 0,
@@ -400,16 +400,16 @@ export class TreasureRoomScene extends Phaser.Scene {
       });
       
       this.time.delayedCall(500, () => {
-        this.dialogText.setText("LLOYDS: JAVIER! How dare you harm my knight!");
-        // Lloyd becomes enraged when Javier falls
-        this.lloydHP = Math.min(this.lloydMaxHP, this.lloydHP + 400);
+        this.dialogText.setText("WATER: KNIGHT! How dare you harm my knight!");
+        // Water becomes enraged when Knight falls
+        this.waterHP = Math.min(this.waterMaxHP, this.waterHP + 400);
         this.updateBossHP();
       });
     } else {
       // Both defeated at the same time
-      this.dialogText.setText("LLOYDS: My construction points! My money! NOOOOO!");
+      this.dialogText.setText("WATER: My construction points! My money! NOOOOO!");
       this.tweens.add({
-        targets: this.lloydSprite,
+        targets: this.waterSprite,
         scale: 0,
         rotation: Math.PI * 6,
         alpha: 0,
@@ -417,9 +417,9 @@ export class TreasureRoomScene extends Phaser.Scene {
       });
       
       this.time.delayedCall(500, () => {
-        this.dialogText.setText("JAVIERS: Young Master Lloyds!");
+        this.dialogText.setText("KNIGHT: Master Water!");
         this.tweens.add({
-          targets: this.javierSprite,
+          targets: this.knightSprite,
           scale: 0,
           rotation: -Math.PI * 6,
           alpha: 0,
@@ -479,7 +479,7 @@ export class TreasureRoomScene extends Phaser.Scene {
       strokeThickness: 2
     }).setOrigin(0.5);
     
-    this.add.text(width / 2, height / 2 + 40, 'Lloyds Fronteras and Javiers Asrahans have been vanquished!', {
+    this.add.text(width / 2, height / 2 + 40, 'Water and Knight have been vanquished!', {
       fontSize: '18px',
       fontFamily: 'monospace',
       color: '#FFFFFF'
@@ -559,7 +559,7 @@ export class TreasureRoomScene extends Phaser.Scene {
           fontSize: '64px'
         }).setOrigin(0.5);
         
-        const momText = this.add.text(width / 2, height / 2 + 140, '"Even Lloyds Fronteras can\'t beat mom\'s cooking!" - Mom', {
+        const momText = this.add.text(width / 2, height / 2 + 140, '"Even Water can\'t beat mom\'s cooking!" - Mom', {
           fontSize: '18px',
           fontFamily: 'monospace',
           color: '#ffccff',
@@ -611,26 +611,26 @@ export class TreasureRoomScene extends Phaser.Scene {
   
   
   private showBossDefeatReaction() {
-    if (this.lloydHP <= 0 && this.javierHP > 0) {
-      this.dialogText.setText("JAVIERS: Young Master! I'll make them pay!");
+    if (this.waterHP <= 0 && this.knightHP > 0) {
+      this.dialogText.setText("KNIGHT: Master Water! I'll make them pay!");
       this.tweens.add({
-        targets: this.lloydSprite,
+        targets: this.waterSprite,
         alpha: 0.3,
         tint: 0x666666,
         duration: 1000
       });
-      // Javier gets stronger
-      this.javierHP = Math.min(this.javierMaxHP, this.javierHP + 200);
-    } else if (this.javierHP <= 0 && this.lloydHP > 0) {
-      this.dialogText.setText("LLOYDS: You hurt my knight! Now I'm REALLY mad!");
+      // Knight gets stronger
+      this.knightHP = Math.min(this.knightMaxHP, this.knightHP + 200);
+    } else if (this.knightHP <= 0 && this.waterHP > 0) {
+      this.dialogText.setText("WATER: You hurt my knight! Now I'm REALLY mad!");
       this.tweens.add({
-        targets: this.javierSprite,
+        targets: this.knightSprite,
         alpha: 0.3,
         tint: 0x666666,
         duration: 1000
       });
-      // Lloyd gets enraged
-      this.lloydHP = Math.min(this.lloydMaxHP, this.lloydHP + 300);
+      // Water gets enraged
+      this.waterHP = Math.min(this.waterMaxHP, this.waterHP + 300);
     }
     
     this.updateBossHP();
