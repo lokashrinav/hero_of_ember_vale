@@ -158,52 +158,61 @@ export class TreasureRoomScene extends Phaser.Scene {
     this.spiritButtons.forEach(btn => btn.destroy());
     this.spiritButtons = [];
     
-    // Create spirit selection area
-    const uiY = height - 200;
+    // Display all spirits in a row at the bottom
+    const uiY = height - 150;
     const spiritsPerRow = 5;
-    const buttonWidth = 100;
-    const buttonHeight = 40;
     const spacing = 10;
     
+    // Show spirit status
     this.playerSpirits.forEach((spirit, index) => {
       const row = Math.floor(index / spiritsPerRow);
       const col = index % spiritsPerRow;
-      const x = 100 + col * (buttonWidth + spacing);
-      const y = uiY + row * (buttonHeight + spacing);
+      const x = 100 + col * 110;
+      const y = uiY + row * 50;
       
-      // Spirit button background
-      const btnBg = this.add.rectangle(x, y, buttonWidth, buttonHeight, 
-        spirit.currentHp > 0 ? 0x4444ff : 0x333333, 0.8);
-      btnBg.setStrokeStyle(2, spirit.currentHp > 0 ? 0xffffff : 0x666666);
-      
-      // Spirit name and HP
-      const btnText = this.add.text(x, y, 
+      // Spirit status text
+      const statusText = this.add.text(x, y, 
         `${spirit.name}\nHP: ${spirit.currentHp}/${spirit.hp}`, {
         fontSize: '11px',
         fontFamily: 'monospace',
-        color: spirit.currentHp > 0 ? '#ffffff' : '#888888',
-        align: 'center'
+        color: spirit.currentHp > 0 ? '#90EE90' : '#ff6666',
+        align: 'center',
+        stroke: '#000000',
+        strokeThickness: 1
       }).setOrigin(0.5);
       
-      // Make it interactive if spirit is alive and it's player's turn
-      if (spirit.currentHp > 0) {
-        btnBg.setInteractive();
-        btnBg.on('pointerdown', () => {
-          if (this.isPlayerTurn && this.inBattle) {
-            this.performAttack(index);
-          }
-        });
-        btnBg.on('pointerover', () => {
-          if (this.isPlayerTurn && this.inBattle) {
-            btnBg.setFillStyle(0x6666ff, 0.9);
-          }
-        });
-        btnBg.on('pointerout', () => {
-          btnBg.setFillStyle(0x4444ff, 0.8);
-        });
+      this.spiritButtons.push(statusText);
+    });
+    
+    // Create single ATTACK button that uses all spirits
+    const attackBtn = this.add.rectangle(width / 2, height - 40, 200, 50, 0xFF4444, 0.9);
+    attackBtn.setStrokeStyle(3, 0xFFFFFF);
+    attackBtn.setInteractive();
+    
+    const attackText = this.add.text(width / 2, height - 40, 'ALL SPIRITS ATTACK!', {
+      fontSize: '20px',
+      fontFamily: 'monospace',
+      color: '#FFFFFF',
+      stroke: '#000000',
+      strokeThickness: 2
+    }).setOrigin(0.5);
+    
+    attackBtn.on('pointerdown', () => {
+      if (this.isPlayerTurn && this.inBattle) {
+        this.performAllSpiritsAttack();
       }
-      
-      this.spiritButtons.push(btnText);
+    });
+    
+    attackBtn.on('pointerover', () => {
+      if (this.isPlayerTurn && this.inBattle) {
+        attackBtn.setFillStyle(0xFF6666, 1);
+        attackBtn.setScale(1.05);
+      }
+    });
+    
+    attackBtn.on('pointerout', () => {
+      attackBtn.setFillStyle(0xFF4444, 0.9);
+      attackBtn.setScale(1);
     });
   }
   
@@ -221,9 +230,9 @@ export class TreasureRoomScene extends Phaser.Scene {
   private updateBattleText() {
     if (this.isPlayerTurn) {
       const aliveCount = this.playerSpirits.filter(s => s.currentHp > 0).length;
-      this.dialogText.setText(`Choose a spirit to attack! (${aliveCount} spirits remaining)`);
+      this.dialogText.setText(`Press button to unleash all ${aliveCount} spirits at once!`);
     } else {
-      this.dialogText.setText('Water and Knight are attacking!');
+      this.dialogText.setText('Water and Knight are counterattacking!');
     }
   }
 
@@ -314,73 +323,145 @@ export class TreasureRoomScene extends Phaser.Scene {
     });
   }
 
-  private performAttack(spiritIndex: number) {
-    if (!this.isPlayerTurn || spiritIndex >= this.playerSpirits.length) return;
+  private performAllSpiritsAttack() {
+    if (!this.isPlayerTurn) return;
     
-    const spirit = this.playerSpirits[spiritIndex];
-    if (!spirit || spirit.currentHp <= 0) return;
+    const aliveSpirits = this.playerSpirits.filter(s => s.currentHp > 0);
+    if (aliveSpirits.length === 0) return;
     
     this.isPlayerTurn = false;
     
-    // Calculate damage based on spirit's attack
+    // Calculate combined damage from ALL spirits
     const saveData = GameManager.getInstance().saveSystem.getSaveData();
     const lunchBoost = saveData?.hasLunchBoost ? 2 : 1; // Apply lunch boost if active
     
-    const baseDamage = spirit.attack * 3 * lunchBoost; // Multiplied for epic boss battle
-    const waterDamage = Math.floor(baseDamage + Math.random() * 40);
-    const knightDamage = Math.floor(baseDamage * 0.8 + Math.random() * 30);
+    let totalWaterDamage = 0;
+    let totalKnightDamage = 0;
     
-    this.waterHP -= waterDamage;
-    this.knightHP -= knightDamage;
+    // Each spirit contributes damage
+    aliveSpirits.forEach(spirit => {
+      const baseDamage = spirit.attack * 2 * lunchBoost;
+      totalWaterDamage += Math.floor(baseDamage + Math.random() * 20);
+      totalKnightDamage += Math.floor(baseDamage * 0.9 + Math.random() * 15);
+    });
+    
+    // Apply all damage at once
+    this.waterHP -= totalWaterDamage;
+    this.knightHP -= totalKnightDamage;
     this.updateBossHP();
     
-    // Show attack animation
-    this.dialogText.setText(`${spirit.name} attacks both bosses!`);
+    // Epic combined attack animation
+    this.dialogText.setText(`${aliveSpirits.length} spirits attack together! Massive damage!`);
     
-    // Flash effect
-    this.cameras.main.flash(200, 255, 255, 255);
+    // Create visual effects for each spirit attacking
+    const { width, height } = this.cameras.main;
+    aliveSpirits.forEach((spirit, i) => {
+      this.time.delayedCall(i * 100, () => {
+        // Energy blast from bottom to bosses
+        const blast = this.add.circle(
+          100 + i * 100, 
+          height - 100, 
+          10, 
+          [0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00, 0xFF00FF][i % 5]
+        );
+        
+        this.tweens.add({
+          targets: blast,
+          x: i % 2 === 0 ? this.waterSprite.x : this.knightSprite.x,
+          y: i % 2 === 0 ? this.waterSprite.y : this.knightSprite.y,
+          scale: 3,
+          alpha: 0,
+          duration: 600,
+          onComplete: () => blast.destroy()
+        });
+      });
+    });
     
-    // Water and Knight argue mid-battle!
-    if (this.waterHP < 800 && this.knightHP < 800 && this.phase === 2) {
-      this.inBattle = false;
-      this.dialogText.setText("WATER: Knight! Why aren't you blocking properly?!");
-      
-      this.time.delayedCall(1500, () => {
-        this.dialogText.setText("KNIGHT: Young Master, you told me to attack!");
-      });
-      
-      this.time.delayedCall(3000, () => {
-        this.dialogText.setText("WATER: I said support me! That means do both!");
-      });
-      
-      this.time.delayedCall(4500, () => {
-        this.dialogText.setText("KNIGHT: That's physically impossible, Young Master.");
-      });
-      
-      this.time.delayedCall(6000, () => {
-        this.dialogText.setText("WATER: Nothing's impossible with the power of water!");
-      });
-      
-      this.time.delayedCall(7500, () => {
-        this.dialogText.setText("KNIGHT: *deep sigh* As you wish...");
-      });
-      
-      this.time.delayedCall(9000, () => {
-        this.dialogText.setText("WATER: And remember - water is good for concentration!");
-        this.inBattle = true;
-        this.beginTrueCombat();
-      });
-      return;
-    }
+    // Epic flash for combined attack
+    this.cameras.main.flash(500, 255, 255, 255);
+    this.cameras.main.shake(300, 0.02);
     
-    if (this.waterHP <= 0 && this.knightHP <= 0) {
-      this.defeatTrueDemonKing();
-    } else if (this.waterHP <= 0 || this.knightHP <= 0) {
-      // One boss defeated, show reaction but continue battle
-      this.showBossDefeatReaction();
-    } else {
-      this.bossCounterAttack();
-    }
+    // Show damage numbers
+    const dmgTextWater = this.add.text(this.waterSprite.x, this.waterSprite.y - 50, 
+      `-${totalWaterDamage}`, {
+      fontSize: '36px',
+      fontFamily: 'monospace',
+      color: '#FFFF00',
+      stroke: '#000000',
+      strokeThickness: 3
+    }).setOrigin(0.5);
+    
+    const dmgTextKnight = this.add.text(this.knightSprite.x, this.knightSprite.y - 50, 
+      `-${totalKnightDamage}`, {
+      fontSize: '36px',
+      fontFamily: 'monospace',
+      color: '#FFFF00',
+      stroke: '#000000',
+      strokeThickness: 3
+    }).setOrigin(0.5);
+    
+    this.tweens.add({
+      targets: [dmgTextWater, dmgTextKnight],
+      y: '-=50',
+      alpha: 0,
+      duration: 1500,
+      onComplete: () => {
+        dmgTextWater.destroy();
+        dmgTextKnight.destroy();
+      }
+    });
+    
+    // After attack completes, check boss response
+    this.handleBossResponse();
+  }
+  
+  private handleBossResponse() {
+    // Check boss status after player attack
+    this.time.delayedCall(1500, () => {
+      // Water and Knight argue mid-battle!
+      if (this.waterHP < 800 && this.knightHP < 800 && this.phase === 0) {
+        this.phase = 1;
+        this.inBattle = false;
+        this.dialogText.setText("WATER: Knight! Why aren't you blocking properly?!");
+        
+        this.time.delayedCall(1500, () => {
+          this.dialogText.setText("KNIGHT: Young Master, you told me to attack!");
+        });
+        
+        this.time.delayedCall(3000, () => {
+          this.dialogText.setText("WATER: I said support me! That means do both!");
+        });
+        
+        this.time.delayedCall(4500, () => {
+          this.dialogText.setText("KNIGHT: That's physically impossible, Young Master.");
+        });
+        
+        this.time.delayedCall(6000, () => {
+          this.dialogText.setText("WATER: Nothing's impossible with the power of water!");
+        });
+        
+        this.time.delayedCall(7500, () => {
+          this.dialogText.setText("KNIGHT: *deep sigh* As you wish...");
+        });
+        
+        this.time.delayedCall(9000, () => {
+          this.dialogText.setText("WATER: And remember - water is good for concentration!");
+          this.inBattle = true;
+          this.isPlayerTurn = true;
+          this.updateBattleText();
+        });
+        return;
+      }
+      
+      if (this.waterHP <= 0 && this.knightHP <= 0) {
+        this.defeatTrueDemonKing();
+      } else if (this.waterHP <= 0 || this.knightHP <= 0) {
+        // One boss defeated, show reaction but continue battle
+        this.showBossDefeatReaction();
+      } else {
+        this.bossCounterAttack();
+      }
+    });
   }
 
   private bossCounterAttack() {
