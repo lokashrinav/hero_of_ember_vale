@@ -93,6 +93,94 @@ export class OverworldScene extends Phaser.Scene {
       this.scene.launch('PartyMenuScene');
     });
     
+    // Cheat code: Press U 3 times to warp to treasure room with all spirits
+    let uPressCount = 0;
+    let lastUPressTime = 0;
+    this.input.keyboard?.on('keydown-U', () => {
+      const currentTime = Date.now();
+      if (currentTime - lastUPressTime > 1000) {
+        // Reset count if more than 1 second between presses
+        uPressCount = 0;
+      }
+      lastUPressTime = currentTime;
+      uPressCount++;
+      
+      if (uPressCount === 3) {
+        // Activate cheat!
+        const saveData = GameManager.getInstance().saveSystem.getSaveData();
+        if (saveData) {
+          // Set health to 4 and activate lunchbox
+          saveData.heroHealth = 4;
+          saveData.hasLunchBoost = true;  // This activates the 5x damage
+          
+          // Give all 9 spirits with higher stats
+          saveData.capturedSpirits = [];
+          saveData.party = [];
+          const allSpirits = [
+            { id: 'shadow_wraith', name: 'Shadow Wraith', type: 'dark', hp: 50, attack: 8, defense: 4, speed: 7 },
+            { id: 'storm_bird', name: 'Storm Bird', type: 'air', hp: 45, attack: 9, defense: 3, speed: 10 },
+            { id: 'frost_sprite', name: 'Frost Sprite', type: 'ice', hp: 40, attack: 7, defense: 5, speed: 6 },
+            { id: 'fire_sprite', name: 'Fire Sprite', type: 'fire', hp: 35, attack: 6, defense: 3, speed: 7 },
+            { id: 'water_wisp', name: 'Water Wisp', type: 'water', hp: 40, attack: 5, defense: 4, speed: 6 },
+            { id: 'earth_golem', name: 'Earth Golem', type: 'earth', hp: 60, attack: 7, defense: 8, speed: 3 },
+            { id: 'wind_dancer', name: 'Wind Dancer', type: 'air', hp: 35, attack: 6, defense: 3, speed: 9 },
+            { id: 'lightning_hawk', name: 'Lightning Hawk', type: 'electric', hp: 40, attack: 8, defense: 4, speed: 8 },
+            { id: 'ember_wisp', name: 'Ember Wisp', type: 'fire', hp: 30, attack: 5, defense: 2, speed: 6 }
+          ];
+          
+          allSpirits.forEach((spiritInfo, index) => {
+            const spirit = {
+              id: spiritInfo.id,
+              name: spiritInfo.name,
+              type: spiritInfo.type,
+              hp: spiritInfo.hp,
+              currentHp: spiritInfo.hp,
+              attack: spiritInfo.attack,
+              defense: spiritInfo.defense,
+              speed: spiritInfo.speed
+            };
+            saveData.capturedSpirits[index] = spirit;
+            if (index < 3) {
+              saveData.party[index] = spirit;
+            }
+          });
+          
+          // Set 5 relic shards
+          saveData.relicShards = 5;
+          
+          // Save and transition to treasure room
+          GameManager.getInstance().saveSystem.saveGame();
+          
+          // Show cheat notification
+          const cheatText = this.add.text(
+            this.cameras.main.width / 2, 
+            100, 
+            'ULTIMATE CHEAT ACTIVATED!', 
+            {
+              fontSize: '32px',
+              fontFamily: 'monospace',
+              color: '#FFD700',
+              stroke: '#FF0000',
+              strokeThickness: 4
+            }
+          ).setOrigin(0.5).setScrollFactor(0);
+          
+          this.tweens.add({
+            targets: cheatText,
+            scale: 1.5,
+            duration: 500,
+            yoyo: true,
+            onComplete: () => {
+              cheatText.destroy();
+              // Transition to treasure room
+              this.scene.start('TreasureRoomScene', { fromCheat: true });
+            }
+          });
+        }
+        uPressCount = 0;
+      }
+    });
+    
     // Cheat code: Press G to get 5 relic shards instantly
     this.input.keyboard?.on('keydown-G', () => {
       const saveData = GameManager.getInstance().saveSystem.getSaveData();

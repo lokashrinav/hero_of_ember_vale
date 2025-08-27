@@ -258,7 +258,14 @@ export class BattleSystem {
     
     const baseDamage = Math.max(5, attack - defense + 10); // Minimum 5 damage, +10 bonus
     const variance = Math.random() * 0.4 + 0.8; // 0.8 to 1.2 multiplier
-    return Math.floor(baseDamage * variance * lunchBoost);
+    const finalDamage = Math.floor(baseDamage * variance * lunchBoost);
+    
+    // Debug log to confirm boost is working
+    if (saveData?.hasLunchBoost) {
+      console.log(`LUNCH BOOST ACTIVE! Base: ${baseDamage}, Multiplier: ${lunchBoost}x, Final: ${finalDamage}`);
+    }
+    
+    return finalDamage;
   }
 
   private endBattle(victory: boolean) {
