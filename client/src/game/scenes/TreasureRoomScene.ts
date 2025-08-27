@@ -151,14 +151,14 @@ export class TreasureRoomScene extends Phaser.Scene {
     const dialogs = [
       "WATER: Oh? Someone actually beat my decoy demon king?",
       "WATER: Tsk tsk. Do you know how much I invested in that guy?",
-      "KNIGHT: Master Water, this is highly inappropriate.",
+      "KNIGHT: Young Master Water, this is highly inappropriate.",
       "WATER: Quiet, Knight! I'm trying to run a business here!",
       "WATER: Anyway, congratulations on finding my treasure room!",
       "WATER: Too bad it's all mine. I'm Water, the REAL boss!",
       "WATER: Water is good! And so is making money from this dungeon!",
-      "KNIGHT: *sighs* Master, must you always be so dramatic?",
+      "KNIGHT: *sighs* Young Master, must you always be so dramatic?",
       "WATER: Knight! Support me properly!",
-      "KNIGHT: ...As you wish, Master.",
+      "KNIGHT: ...As you wish, Young Master.",
       "WATER: Now then, let me show you my construction skills!"
     ];
 
@@ -239,7 +239,7 @@ export class TreasureRoomScene extends Phaser.Scene {
       this.dialogText.setText("WATER: Knight! Why aren't you blocking properly?!");
       
       this.time.delayedCall(1500, () => {
-        this.dialogText.setText("KNIGHT: Master, you told me to attack!");
+        this.dialogText.setText("KNIGHT: Young Master, you told me to attack!");
       });
       
       this.time.delayedCall(3000, () => {
@@ -247,7 +247,7 @@ export class TreasureRoomScene extends Phaser.Scene {
       });
       
       this.time.delayedCall(4500, () => {
-        this.dialogText.setText("KNIGHT: That's physically impossible, Master.");
+        this.dialogText.setText("KNIGHT: That's physically impossible, Young Master.");
       });
       
       this.time.delayedCall(6000, () => {
@@ -281,12 +281,12 @@ export class TreasureRoomScene extends Phaser.Scene {
     
     const attacks = [
       "WATER: Behold! Intermediate Construction Skill!",
-      "KNIGHT: I will protect Master Water... reluctantly.",
+      "KNIGHT: I will protect Young Master Water... reluctantly.",
       "WATER: Estate Development Technique!",
       "WATER: Tax Collection Ultimate Move!",
-      "KNIGHT: Master, that's not a real attack!",
+      "KNIGHT: Young Master, that's not a real attack!",
       "WATER: Shut up and keep swinging, Knight!",
-      "KNIGHT: *sighs deeply* Yes, Master.",
+      "KNIGHT: *sighs deeply* Yes, Young Master.",
       "WATER: Remember, water is good! And so is profit!"
     ];
     
@@ -384,13 +384,13 @@ export class TreasureRoomScene extends Phaser.Scene {
       });
       
       this.time.delayedCall(500, () => {
-        this.dialogText.setText("KNIGHT: Master Water! I will avenge you!");
+        this.dialogText.setText("KNIGHT: Young Master Water! I will avenge you!");
         // Knight becomes more powerful when Water falls
         this.knightHP = Math.min(this.knightMaxHP, this.knightHP + 300);
         this.updateBossHP();
       });
     } else if (this.knightHP <= 0 && this.waterHP > 0) {
-      this.dialogText.setText("KNIGHT: I have failed... Master Water...");
+      this.dialogText.setText("KNIGHT: I have failed... Young Master Water...");
       this.tweens.add({
         targets: this.knightSprite,
         scale: 0,
@@ -417,7 +417,7 @@ export class TreasureRoomScene extends Phaser.Scene {
       });
       
       this.time.delayedCall(500, () => {
-        this.dialogText.setText("KNIGHT: Master Water!");
+        this.dialogText.setText("KNIGHT: Young Master Water!");
         this.tweens.add({
           targets: this.knightSprite,
           scale: 0,
@@ -612,7 +612,7 @@ export class TreasureRoomScene extends Phaser.Scene {
   
   private showBossDefeatReaction() {
     if (this.waterHP <= 0 && this.knightHP > 0) {
-      this.dialogText.setText("KNIGHT: Master Water! I'll make them pay!");
+      this.dialogText.setText("KNIGHT: Young Master Water! I'll make them pay!");
       this.tweens.add({
         targets: this.waterSprite,
         alpha: 0.3,
