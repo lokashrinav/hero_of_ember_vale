@@ -166,7 +166,7 @@ export const GAME_MAPS: { [key: string]: MapZone } = {
     ),
     exits: [
       { to: 'cave', x: 0, y: 8, fromX: 23, fromY: 10 },
-      { to: 'castle', x: 15, y: 0, fromX: 15, fromY: 23 }
+      { to: 'castle', x: 15, y: 0, fromX: 15, fromY: 20 }
     ],
     spirits: [
       { id: 2, x: 10, y: 10 },  // Electric spirit
