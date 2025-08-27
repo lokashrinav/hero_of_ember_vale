@@ -13,21 +13,33 @@ export class BootScene extends Phaser.Scene {
     this.createEnemiesSprite();
     this.createTilesetImage();
     
-    // Create loading bar
-    const progress = this.add.graphics();
-    const progressBox = this.add.graphics();
-    progressBox.fillStyle(0x222222, 0.8);
-    progressBox.fillRect(240, 270, 320, 50);
-
+    // Get screen dimensions first
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
     
+    // Create loading bar with proper centering
+    const progress = this.add.graphics();
+    const progressBox = this.add.graphics();
+    
+    // Calculate centered progress bar dimensions
+    const barWidth = 320;
+    const barHeight = 50;
+    const barX = (width - barWidth) / 2;
+    const barY = (height - barHeight) / 2;
+    
+    // Draw the progress box background with border
+    progressBox.fillStyle(0x222222, 0.8);
+    progressBox.fillRect(barX, barY, barWidth, barHeight);
+    // Add a border
+    progressBox.lineStyle(2, 0xffffff, 0.8);
+    progressBox.strokeRect(barX, barY, barWidth, barHeight);
+    
     const loadingText = this.make.text({
       x: width / 2,
-      y: height / 2 - 50,
+      y: barY - 30,
       text: 'Loading Hero of Ember Vale...',
       style: {
-        font: '20px monospace',
+        font: '24px monospace',
         color: '#ffffff'
       }
     });
@@ -35,10 +47,10 @@ export class BootScene extends Phaser.Scene {
 
     const percentText = this.make.text({
       x: width / 2,
-      y: height / 2 - 5,
+      y: barY + (barHeight / 2),
       text: '0%',
       style: {
-        font: '18px monospace',
+        font: '20px monospace',
         color: '#ffffff'
       }
     });
@@ -58,9 +70,12 @@ export class BootScene extends Phaser.Scene {
     // Update loading bar
     this.load.on('progress', (value: number) => {
       progress.clear();
-      progress.fillStyle(0xffffff, 1);
-      progress.fillRect(250, 280, 300 * value, 30);
-      percentText.setText(parseInt((value * 100).toString()) + '%');
+      progress.fillStyle(0x00ff00, 1);  // Green color for progress
+      const innerPadding = 5;
+      const innerWidth = (barWidth - innerPadding * 2) * value;
+      const innerHeight = barHeight - innerPadding * 2;
+      progress.fillRect(barX + innerPadding, barY + innerPadding, innerWidth, innerHeight);
+      percentText.setText(Math.floor(value * 100) + '%');
     });
 
     this.load.on('complete', () => {
