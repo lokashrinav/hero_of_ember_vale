@@ -74,32 +74,27 @@ export class BattleSystem {
         (window as any).battleUI.setTurn(-1);  // Clear turn indicator
       }
       
-      // IMMEDIATELY DESTROY the enemy sprite - no more waiting!
+      // DESTROY THE ENEMY SPRITE RIGHT NOW - NO DELAYS!
       const battleScene = this.scene as any;
       if (battleScene.enemySprites && battleScene.enemySprites.length > 0) {
         battleScene.enemySprites.forEach((sprite: any) => {
-          // Fade and destroy completely
-          this.scene.tweens.add({
-            targets: sprite,
-            alpha: 0,
-            duration: 300,
-            ease: 'Power2',
-            onComplete: () => {
-              sprite.destroy();  // DESTROY IT COMPLETELY
-            }
-          });
-          // Also hide it immediately while fading
+          // INSTANT DESTRUCTION - NO FADE, NO WAIT
           sprite.setVisible(false);
           sprite.setActive(false);
+          sprite.destroy();
         });
-        // Clear the array so it can't be rendered again
+        // Clear the array immediately
         battleScene.enemySprites = [];
       }
       
-      // End battle after a short delay
-      this.scene.time.delayedCall(400, () => {
-        this.endBattle(true);
-      });
+      // Also destroy any enemy HP bars
+      const hpBar = this.scene.children.getByName('enemyHPBar');
+      if (hpBar) {
+        hpBar.destroy();
+      }
+      
+      // End battle immediately
+      this.endBattle(true);
       return;
     }
 
@@ -230,7 +225,7 @@ export class BattleSystem {
   }
 
   private calculateDamage(attack: number, defense: number): number {
-    const baseDamage = Math.max(1, attack - defense);
+    const baseDamage = Math.max(5, attack - defense + 10); // Minimum 5 damage, +10 bonus
     const variance = Math.random() * 0.4 + 0.8; // 0.8 to 1.2 multiplier
     return Math.floor(baseDamage * variance);
   }
