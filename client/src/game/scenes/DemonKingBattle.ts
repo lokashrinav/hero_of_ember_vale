@@ -296,8 +296,7 @@ export class DemonKingBattle extends Phaser.Scene {
   private showVictory() {
     const { width, height } = this.cameras.main;
     
-    // Stop demon king music on victory
-    DemonKingMusic.stop();
+    // Keep demon king music playing during victory sequence
     
     // Clear screen
     this.cameras.main.setBackgroundColor('#4B0082');
@@ -369,7 +368,8 @@ export class DemonKingBattle extends Phaser.Scene {
           GameManager.getInstance().saveSystem.saveGame();
         }
         
-        // Enter the treasure room with the TRUE demon king!
+        // Stop music and enter the treasure room with the TRUE demon king!
+        DemonKingMusic.stop();
         this.scene.start('TreasureRoomScene');
       });
     });
@@ -448,7 +448,7 @@ export class DemonKingBattle extends Phaser.Scene {
         });
       });
     } else {
-      // Real defeat
+      // Real defeat - only stop music on actual game over
       DemonKingMusic.stop();
       this.add.text(width / 2, height / 2, 'GAME OVER', {
         fontSize: '72px',

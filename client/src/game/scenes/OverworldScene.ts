@@ -869,6 +869,16 @@ export class OverworldScene extends Phaser.Scene {
   }
   
   private transitionToMap(mapName: string, exitX?: number, exitY?: number) {
+    // Special handling for treasure room - direct scene transition
+    if (mapName === 'treasure_room') {
+      this.sound.stopAll();
+      this.cameras.main.fade(500, 0, 0, 0);
+      this.time.delayedCall(500, () => {
+        this.scene.start('TreasureRoomScene');
+      });
+      return;
+    }
+    
     // Stop current zone music
     this.sound.stopAll();
     

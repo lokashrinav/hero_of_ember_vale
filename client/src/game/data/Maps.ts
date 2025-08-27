@@ -195,7 +195,8 @@ export const GAME_MAPS: { [key: string]: MapZone } = {
       })
     ),
     exits: [
-      { to: 'mountain', x: 15, y: 24, fromX: 15, fromY: 1 }
+      { to: 'mountain', x: 15, y: 24, fromX: 15, fromY: 1 },
+      { to: 'treasure_room', x: 2, y: 3, fromX: 10, fromY: 12 }
     ],
     spirits: [
       { id: 8, x: 5, y: 12 },   // Light spirit
