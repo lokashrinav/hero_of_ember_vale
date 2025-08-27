@@ -43,30 +43,24 @@ export class TreasureRoomScene extends Phaser.Scene {
       });
     }
     
-    // --- Lord Lloyd's Frontera ---
-    // brown hair + darker brown coat
-    this.lloydSprite = this.add.sprite(width/2 - 100, 200, 'enemies', 0)
+    // --- Lord Lloyd's Frontera --- Using custom sprite at index 7
+    this.lloydSprite = this.add.sprite(width/2 - 100, 200, 'enemies', 7)
       .setScale(4)
-      .setVisible(true)
-      // tint order: topLeft(hair), topRight(hair), bottomLeft(coat), bottomRight(coat)
-      .setTint(0x8B4513, 0x8B4513, 0x4B3621, 0x4B3621);
+      .setVisible(true);
       // add a simple drop shadow via a duplicate underneath
-    this.lloydShadow = this.add.sprite(this.lloydSprite.x + 5, this.lloydSprite.y + 5, 'enemies', 0)
+    this.lloydShadow = this.add.sprite(this.lloydSprite.x + 5, this.lloydSprite.y + 5, 'enemies', 7)
       .setScale(4)
       .setTint(0x000000, 0x000000, 0x000000, 0x000000)
       .setAlpha(0.4)
       .setDepth(this.lloydSprite.depth - 1);
 
-    // --- Sir Javier's Asrahan ---
-    // silver hair + blue uniform
-    this.javierSprite = this.add.sprite(width/2 + 100, 200, 'enemies', 1)
+    // --- Sir Javier's Asrahan --- Using custom sprite at index 6
+    this.javierSprite = this.add.sprite(width/2 + 100, 200, 'enemies', 6)
       .setScale(4)
-      .setVisible(true)
-      // silver hair in top corners, blue uniform below
-      .setTint(0xC0C0C0, 0xC0C0C0, 0x4169E1, 0x4169E1);
+      .setVisible(true);
 
     // drop shadow for Javier too
-    this.javierShadow = this.add.sprite(this.javierSprite.x + 5, this.javierSprite.y + 5, 'enemies', 1)
+    this.javierShadow = this.add.sprite(this.javierSprite.x + 5, this.javierSprite.y + 5, 'enemies', 6)
       .setScale(4)
       .setTint(0x000000, 0x000000, 0x000000, 0x000000)
       .setAlpha(0.4)

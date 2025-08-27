@@ -393,7 +393,7 @@ export class BootScene extends Phaser.Scene {
   private createEnemiesSprite() {
     // Create enemy sprites
     const canvas = document.createElement('canvas');
-    canvas.width = 384; // 6 enemies x 64px (including Demon King)
+    canvas.width = 512; // 8 enemies x 64px (including Demon King + Javiers + Lloyd)
     canvas.height = 64;
     const ctx = canvas.getContext('2d')!;
     
@@ -535,6 +535,126 @@ export class BootScene extends Phaser.Scene {
     ctx.fillStyle = '#8b0000';
     ctx.fillRect(dkX + 58, 49, 6, 5);
     ctx.fillRect(dkX + 60, 47, 4, 9);
+    
+    // JAVIERS SPRITE - Index 6 (silver hair, blue military uniform with gold trim)
+    const javX = 6 * 64;
+    
+    // Silver/white hair
+    ctx.fillStyle = '#E0E0E0';
+    ctx.fillRect(javX + 24, 12, 16, 8);
+    ctx.fillRect(javX + 22, 14, 20, 6);
+    // Hair shine
+    ctx.fillStyle = '#F5F5F5';
+    ctx.fillRect(javX + 26, 13, 8, 3);
+    
+    // Face
+    ctx.fillStyle = '#FFDBAC';
+    ctx.fillRect(javX + 26, 20, 12, 10);
+    
+    // Eyes
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(javX + 28, 22, 2, 2);
+    ctx.fillRect(javX + 34, 22, 2, 2);
+    
+    // Blue military uniform body
+    ctx.fillStyle = '#1E3A8A';
+    ctx.fillRect(javX + 22, 30, 20, 20);
+    
+    // Gold trim and decorations
+    ctx.fillStyle = '#FFD700';
+    // Shoulder epaulettes
+    ctx.fillRect(javX + 20, 30, 4, 4);
+    ctx.fillRect(javX + 40, 30, 4, 4);
+    // Front buttons
+    ctx.fillRect(javX + 30, 32, 2, 2);
+    ctx.fillRect(javX + 30, 36, 2, 2);
+    ctx.fillRect(javX + 30, 40, 2, 2);
+    ctx.fillRect(javX + 30, 44, 2, 2);
+    // Belt
+    ctx.fillRect(javX + 22, 46, 20, 2);
+    
+    // White dress shirt collar
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(javX + 28, 28, 8, 3);
+    
+    // Arms (blue uniform sleeves)
+    ctx.fillStyle = '#1E3A8A';
+    ctx.fillRect(javX + 18, 32, 4, 12);
+    ctx.fillRect(javX + 42, 32, 4, 12);
+    
+    // Hands
+    ctx.fillStyle = '#FFDBAC';
+    ctx.fillRect(javX + 18, 44, 4, 4);
+    ctx.fillRect(javX + 42, 44, 4, 4);
+    
+    // Blue uniform pants
+    ctx.fillStyle = '#1E3A8A';
+    ctx.fillRect(javX + 24, 50, 8, 10);
+    ctx.fillRect(javX + 32, 50, 8, 10);
+    
+    // Black boots
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(javX + 24, 58, 8, 6);
+    ctx.fillRect(javX + 32, 58, 8, 6);
+
+    // LLOYD SPRITE - Index 7 (brown hair, brown overcoat)
+    const lloydX = 7 * 64;
+    
+    // Brown wavy hair
+    ctx.fillStyle = '#8B4513';
+    ctx.fillRect(lloydX + 24, 12, 16, 10);
+    ctx.fillRect(lloydX + 22, 14, 20, 8);
+    // Hair detail
+    ctx.fillStyle = '#A0522D';
+    ctx.fillRect(lloydX + 26, 13, 6, 3);
+    ctx.fillRect(lloydX + 34, 14, 4, 3);
+    
+    // Face
+    ctx.fillStyle = '#FFDBAC';
+    ctx.fillRect(lloydX + 26, 22, 12, 10);
+    
+    // Eyes
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(lloydX + 28, 24, 2, 2);
+    ctx.fillRect(lloydX + 34, 24, 2, 2);
+    
+    // Brown overcoat
+    ctx.fillStyle = '#654321';
+    ctx.fillRect(lloydX + 20, 32, 24, 22);
+    
+    // Lighter brown vest underneath
+    ctx.fillStyle = '#8B7355';
+    ctx.fillRect(lloydX + 26, 34, 12, 14);
+    
+    // White shirt and tie
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(lloydX + 29, 32, 6, 8);
+    ctx.fillStyle = '#4B0082';  // Dark tie
+    ctx.fillRect(lloydX + 31, 34, 2, 6);
+    
+    // Coat collar
+    ctx.fillStyle = '#654321';
+    ctx.fillRect(lloydX + 24, 30, 16, 3);
+    
+    // Arms (coat sleeves)
+    ctx.fillStyle = '#654321';
+    ctx.fillRect(lloydX + 16, 34, 4, 14);
+    ctx.fillRect(lloydX + 44, 34, 4, 14);
+    
+    // Hands
+    ctx.fillStyle = '#FFDBAC';
+    ctx.fillRect(lloydX + 16, 48, 4, 4);
+    ctx.fillRect(lloydX + 44, 48, 4, 4);
+    
+    // Dark pants
+    ctx.fillStyle = '#2F2F2F';
+    ctx.fillRect(lloydX + 24, 54, 8, 8);
+    ctx.fillRect(lloydX + 32, 54, 8, 8);
+    
+    // Brown shoes
+    ctx.fillStyle = '#654321';
+    ctx.fillRect(lloydX + 24, 60, 8, 4);
+    ctx.fillRect(lloydX + 32, 60, 8, 4);
     
     // Load as spritesheet
     this.load.spritesheet('enemies', canvas.toDataURL(), { frameWidth: 64, frameHeight: 64 });
