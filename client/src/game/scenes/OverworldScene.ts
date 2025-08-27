@@ -654,8 +654,8 @@ export class OverworldScene extends Phaser.Scene {
 
   private startBattle(enemySprite: Phaser.Physics.Arcade.Sprite) {
     const enemyData = enemySprite.getData('enemyData');
-    // Store the enemy ID to remove it after victory (use same format as spawn)
-    const enemyId = `${this.currentMapName}_enemy_${enemySprite.x}_${enemySprite.y}`;
+    // Use the enemy's original spawn ID that was set when it was created
+    const enemyId = enemySprite.getData('enemyId');
     this.registry.set('defeatedEnemyId', enemyId);
     
     // Store current location to return to after battle
