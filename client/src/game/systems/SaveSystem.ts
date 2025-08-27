@@ -6,6 +6,9 @@ export interface SaveData {
   relicShards: number;
   currentZone: string;
   gameProgress: number; // 0-100
+  heroHealth: number;
+  maxHealth: number;
+  momsLunchUsed: boolean; // Track if mom's lunch revival has been used
 }
 
 export class SaveSystem {
@@ -20,7 +23,10 @@ export class SaveSystem {
       capturedSpirits: [0], // Fire Spirit is already captured
       relicShards: 0,
       currentZone: 'town',
-      gameProgress: 0
+      gameProgress: 0,
+      heroHealth: 100,
+      maxHealth: 100,
+      momsLunchUsed: false
     };
     this.saveGame();
     return this.currentSave;

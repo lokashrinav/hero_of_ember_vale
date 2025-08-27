@@ -627,6 +627,50 @@ export class OverworldScene extends Phaser.Scene {
       strokeThickness: 2
     }).setOrigin(1, 0).setScrollFactor(0);
     
+    // HERO HEALTH BAR (top left)
+    const heroHealth = saveData?.heroHealth || 100;
+    const maxHealth = saveData?.maxHealth || 100;
+    
+    // Health label
+    this.add.text(16, 16, 'HERO HEALTH', {
+      fontSize: '16px',
+      fontFamily: 'monospace',
+      color: '#ffffff',
+      stroke: '#000000',
+      strokeThickness: 2
+    }).setScrollFactor(0);
+    
+    // Health bar background
+    const healthBarBg = this.add.rectangle(16, 40, 200, 20, 0x333333)
+      .setOrigin(0, 0.5)
+      .setScrollFactor(0);
+    
+    // Health bar (red)
+    const healthBar = this.add.rectangle(18, 40, (196 * heroHealth / maxHealth), 16, 0xff3333)
+      .setOrigin(0, 0.5)
+      .setScrollFactor(0)
+      .setName('heroHealthBar');
+    
+    // Health text
+    this.add.text(120, 40, `${heroHealth}/${maxHealth}`, {
+      fontSize: '14px',
+      fontFamily: 'monospace',
+      color: '#ffffff',
+      stroke: '#000000',
+      strokeThickness: 1
+    }).setOrigin(0.5).setScrollFactor(0).setName('heroHealthText');
+    
+    // Mom's lunch indicator (if not used)
+    if (!saveData?.momsLunchUsed) {
+      this.add.text(16, 60, "🍱 Mom's Lunch: Ready", {
+        fontSize: '12px',
+        fontFamily: 'monospace',
+        color: '#90EE90',
+        stroke: '#000000',
+        strokeThickness: 1
+      }).setScrollFactor(0);
+    }
+    
     // Show zone exit hints
     let exitHint = 'Exits: ';
     if (this.currentMap.exits && this.currentMap.exits.length > 0) {

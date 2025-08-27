@@ -10,6 +10,8 @@ export class DemonKingBattle extends Phaser.Scene {
   private phase = 0;
   private demonKingHP = 100;
   private maxHP = 100;
+  private heroHealthBar!: Phaser.GameObjects.Rectangle;
+  private heroHealthText!: Phaser.GameObjects.Text;
 
   constructor() {
     super({ key: 'DemonKingBattle' });
@@ -89,6 +91,28 @@ export class DemonKingBattle extends Phaser.Scene {
       color: '#ffffff',
       align: 'center',
       wordWrap: { width: width - 100 }
+    }).setOrigin(0.5);
+    
+    // Add Hero Health Bar (reuse saveData from above)
+    const heroHealth = saveData?.heroHealth || 100;
+    const heroMaxHealth = saveData?.maxHealth || 100;
+    
+    this.add.text(16, 16, 'HERO HEALTH', {
+      fontSize: '16px',
+      fontFamily: 'monospace',
+      color: '#ffffff',
+      stroke: '#000000',
+      strokeThickness: 2
+    });
+    
+    const heroHealthBg = this.add.rectangle(16, 40, 200, 20, 0x333333).setOrigin(0, 0.5);
+    this.heroHealthBar = this.add.rectangle(18, 40, (196 * heroHealth / heroMaxHealth), 16, 0xff3333).setOrigin(0, 0.5);
+    this.heroHealthText = this.add.text(120, 40, `${heroHealth}/${heroMaxHealth}`, {
+      fontSize: '14px',
+      fontFamily: 'monospace',
+      color: '#ffffff',
+      stroke: '#000000',
+      strokeThickness: 1
     }).setOrigin(0.5);
 
     // Start the battle sequence
@@ -185,6 +209,23 @@ export class DemonKingBattle extends Phaser.Scene {
     ];
     
     this.dialogText.setText(attacks[Math.min(this.phase - 1, attacks.length - 1)]);
+    
+    // Damage the hero!
+    const saveData = GameManager.getInstance().saveSystem.getSaveData();
+    if (saveData) {
+      const damage = 20 + Math.floor(Math.random() * 15); // 20-35 damage
+      saveData.heroHealth = Math.max(0, saveData.heroHealth - damage);
+      GameManager.getInstance().saveSystem.saveGame();
+      
+      // Update health display
+      this.updateHeroHealthBar();
+      
+      // Check if hero is defeated
+      if (saveData.heroHealth <= 0) {
+        this.handleHeroDefeat();
+        return;
+      }
+    }
     
     // Create attack effect
     const { width, height } = this.cameras.main;
@@ -311,5 +352,100 @@ export class DemonKingBattle extends Phaser.Scene {
       // Start fresh from main menu
       this.scene.start('MainMenuScene');
     });
+  }
+  
+  private updateHeroHealthBar() {
+    const saveData = GameManager.getInstance().saveSystem.getSaveData();
+    if (saveData) {
+      const hpPercent = Math.max(0, saveData.heroHealth / saveData.maxHealth);
+      this.heroHealthBar.width = 196 * hpPercent;
+      this.heroHealthText.setText(`${saveData.heroHealth}/${saveData.maxHealth}`);
+    }
+  }
+  
+  private handleHeroDefeat() {
+    const saveData = GameManager.getInstance().saveSystem.getSaveData();
+    if (!saveData) return;
+    
+    const { width, height } = this.cameras.main;
+    
+    if (!saveData.momsLunchUsed) {
+      // Mom's lunch saves the day!
+      DemonKingMusic.stop();
+      
+      const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.95);
+      const defeatText = this.add.text(width / 2, height / 2 - 50, 'YOU LOSE!', {
+        fontSize: '72px',
+        fontFamily: 'monospace',
+        color: '#ff0000',
+        stroke: '#000000',
+        strokeThickness: 4
+      }).setOrigin(0.5);
+      
+      this.cameras.main.shake(500, 0.03);
+      
+      this.time.delayedCall(2500, () => {
+        defeatText.setText('Just kidding!');
+        defeatText.setColor('#ffff00');
+        defeatText.setFontSize('48px');
+        
+        const lunchText = this.add.text(width / 2, height / 2 + 30, "Your mom's lunch saved you!", {
+          fontSize: '28px',
+          fontFamily: 'monospace',
+          color: '#90EE90',
+          stroke: '#000000',
+          strokeThickness: 2
+        }).setOrigin(0.5);
+        
+        const lunchEmoji = this.add.text(width / 2, height / 2 + 80, '🍱', {
+          fontSize: '64px'
+        }).setOrigin(0.5);
+        
+        const momText = this.add.text(width / 2, height / 2 + 140, '"I knew you\'d need this!" - Mom', {
+          fontSize: '18px',
+          fontFamily: 'monospace',
+          color: '#ffccff',
+          stroke: '#000000',
+          strokeThickness: 1
+        }).setOrigin(0.5);
+        
+        // Restore health
+        saveData.heroHealth = saveData.maxHealth;
+        saveData.momsLunchUsed = true;
+        GameManager.getInstance().saveSystem.saveGame();
+        this.updateHeroHealthBar();
+        
+        // Continue battle
+        this.time.delayedCall(4000, () => {
+          overlay.destroy();
+          defeatText.destroy();
+          lunchText.destroy();
+          lunchEmoji.destroy();
+          momText.destroy();
+          DemonKingMusic.play(0.5);
+          this.beginCombat();
+        });
+      });
+    } else {
+      // Real defeat
+      DemonKingMusic.stop();
+      this.add.text(width / 2, height / 2, 'GAME OVER', {
+        fontSize: '72px',
+        fontFamily: 'monospace',
+        color: '#ff0000',
+        stroke: '#000000',
+        strokeThickness: 4
+      }).setOrigin(0.5);
+      
+      this.add.text(width / 2, height / 2 + 60, 'The Demon King has won...', {
+        fontSize: '24px',
+        fontFamily: 'monospace',
+        color: '#aaaaaa'
+      }).setOrigin(0.5);
+      
+      this.time.delayedCall(3000, () => {
+        this.scene.start('MainMenuScene');
+      });
+    }
   }
 }

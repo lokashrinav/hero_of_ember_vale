@@ -84,7 +84,24 @@ export class BattleSystem {
   private enemyTurn() {
     if (this.battleState !== 'active') return;
 
-    // Enemy attacks random player spirit
+    // Enemy attacks the HERO (not spirits!)
+    const saveData = GameManager.getInstance().saveSystem.getSaveData();
+    if (saveData) {
+      // Enemy deals damage to hero
+      const heroDamage = Math.floor(Math.random() * 10 + 5); // 5-15 damage
+      saveData.heroHealth = Math.max(0, saveData.heroHealth - heroDamage);
+      GameManager.getInstance().saveSystem.saveGame();
+      
+      console.log(`Enemy attacks Hero for ${heroDamage} damage! Hero health: ${saveData.heroHealth}`);
+      
+      // Check if hero is defeated
+      if (saveData.heroHealth <= 0) {
+        this.handleHeroDefeat();
+        return;
+      }
+    }
+    
+    // Enemy also attacks random player spirit
     const aliveSpirits = this.playerParty.filter(s => s.currentHp > 0);
     if (aliveSpirits.length === 0) {
       this.endBattle(false);
@@ -108,6 +125,72 @@ export class BattleSystem {
     // Update UI turn indicator
     if ((window as any).battleUI) {
       (window as any).battleUI.setTurn(0);
+    }
+  }
+  
+  private handleHeroDefeat() {
+    const saveData = GameManager.getInstance().saveSystem.getSaveData();
+    if (!saveData) {
+      this.endBattle(false);
+      return;
+    }
+    
+    // Check if mom's lunch is available
+    if (!saveData.momsLunchUsed) {
+      // Mom's lunch saves the day!
+      this.battleState = 'paused';
+      
+      // Show defeat message
+      const { width, height } = this.scene.cameras.main;
+      const overlay = this.scene.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.9);
+      const defeatText = this.scene.add.text(width / 2, height / 2 - 50, 'YOU LOSE!', {
+        fontSize: '64px',
+        fontFamily: 'monospace',
+        color: '#ff0000',
+        stroke: '#000000',
+        strokeThickness: 4
+      }).setOrigin(0.5);
+      
+      // After a pause, show mom's lunch revival
+      this.scene.time.delayedCall(2000, () => {
+        defeatText.setText('Just kidding!');
+        defeatText.setColor('#ffff00');
+        
+        const lunchText = this.scene.add.text(width / 2, height / 2 + 20, "Your mom's lunch saved you!", {
+          fontSize: '24px',
+          fontFamily: 'monospace',
+          color: '#90EE90',
+          stroke: '#000000',
+          strokeThickness: 2
+        }).setOrigin(0.5);
+        
+        const lunchEmoji = this.scene.add.text(width / 2, height / 2 + 60, '🍱', {
+          fontSize: '48px'
+        }).setOrigin(0.5);
+        
+        // Restore health and mark lunch as used
+        saveData.heroHealth = saveData.maxHealth;
+        saveData.momsLunchUsed = true;
+        GameManager.getInstance().saveSystem.saveGame();
+        
+        // Continue battle after revival
+        this.scene.time.delayedCall(3000, () => {
+          overlay.destroy();
+          defeatText.destroy();
+          lunchText.destroy();
+          lunchEmoji.destroy();
+          this.battleState = 'active';
+          this.currentTurn = 0;
+          if ((window as any).battleUI) {
+            (window as any).battleUI.setTurn(0);
+          }
+        });
+      });
+    } else {
+      // No lunch left, real game over
+      this.scene.time.delayedCall(1000, () => {
+        this.endBattle(false);
+      });
     }
   }
 
