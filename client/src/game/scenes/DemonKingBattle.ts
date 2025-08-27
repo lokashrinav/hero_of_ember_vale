@@ -424,7 +424,7 @@ export class DemonKingBattle extends Phaser.Scene {
       
       this.cameras.main.shake(500, 0.03);
       
-      this.time.delayedCall(2500, () => {
+      this.time.delayedCall(5000, () => {
         defeatText.setText('Just kidding!');
         defeatText.setColor('#ffff00');
         defeatText.setFontSize('48px');
