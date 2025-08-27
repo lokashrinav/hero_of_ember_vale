@@ -3,8 +3,8 @@ import { GameManager } from '../GameManager';
 import { DemonKingMusic } from '../audio/DemonKingMusic';
 
 export class TreasureRoomScene extends Phaser.Scene {
-  private lordFrontiusSprite!: Phaser.GameObjects.Sprite;
-  private sirJavianSprite!: Phaser.GameObjects.Sprite;
+  private lloydSprite!: Phaser.GameObjects.Sprite;
+  private javierSprite!: Phaser.GameObjects.Sprite;
   private dialogText!: Phaser.GameObjects.Text;
   private phase = 0;
   private bossHP = 2000;
@@ -38,19 +38,19 @@ export class TreasureRoomScene extends Phaser.Scene {
       });
     }
     
-    // Create Lord Frontius (blonde hair, white suit, calculating smile)
-    this.lordFrontiusSprite = this.add.sprite(width / 2 - 50, 180, 'enemies', 0);
-    this.lordFrontiusSprite.setScale(3);
-    this.lordFrontiusSprite.setTint(0xFFFFAA); // Blonde tint
+    // Create Lloyd Frontera (blonde hair, calculating smile)
+    this.lloydSprite = this.add.sprite(width / 2 - 50, 180, 'enemies', 0);
+    this.lloydSprite.setScale(3);
+    this.lloydSprite.setTint(0xFFFFAA); // Blonde tint
     
-    // Create Sir Javian (dark-haired knight)
-    this.sirJavianSprite = this.add.sprite(width / 2 + 50, 180, 'enemies', 1);
-    this.sirJavianSprite.setScale(3);
-    this.sirJavianSprite.setTint(0x333366); // Dark blue knight
+    // Create Javier Asrahan (silver-haired knight)
+    this.javierSprite = this.add.sprite(width / 2 + 50, 180, 'enemies', 1);
+    this.javierSprite.setScale(3);
+    this.javierSprite.setTint(0xC0C0C0); // Silver hair
     
     // Add floating effect to both
     this.tweens.add({
-      targets: [this.lordFrontiusSprite, this.sirJavianSprite],
+      targets: [this.lloydSprite, this.javierSprite],
       y: '+=10',
       duration: 2000,
       yoyo: true,
@@ -59,7 +59,7 @@ export class TreasureRoomScene extends Phaser.Scene {
     });
     
     // Boss HP Bar
-    this.add.text(width / 2, 50, 'LORD FRONTIUS', {
+    this.add.text(width / 2, 50, 'LLOYD FRONTERA', {
       fontSize: '28px',
       fontFamily: 'monospace',
       color: '#000000',
@@ -112,14 +112,17 @@ export class TreasureRoomScene extends Phaser.Scene {
 
   private startTrueBattle() {
     const dialogs = [
-      "LORD FRONTIUS: Oh? You defeated that amateur demon king?",
-      "LORD FRONTIUS: How amusing! That was merely my estate's security guard.",
-      "SIR JAVIAN: My lord, shall I dispose of this intruder?",
-      "LORD FRONTIUS: No, Javian. I'll handle this personally.",
-      "LORD FRONTIUS: I am the TRUE Demon King - Lord Frontius, Master of Estates!",
-      "LORD FRONTIUS: I've developed this entire demon realm into prime real estate!",
-      "SIR JAVIAN: My lord's business acumen is unmatched!",
-      "LORD FRONTIUS: Now, let's negotiate... with VIOLENCE!"
+      "LLOYD: Oh? Someone actually beat my decoy demon king?",
+      "LLOYD: Tsk tsk. Do you know how much I invested in that guy?",
+      "JAVIER: Young Master Lloyd, this is highly inappropriate.",
+      "LLOYD: Quiet, Javier! I'm trying to run a business here!",
+      "LLOYD: Anyway, congratulations on finding my treasure room!",
+      "LLOYD: Too bad it's all mine. I'm Lloyd Frontera, the REAL boss!",
+      "LLOYD: Water is good! And so is making money from this dungeon!",
+      "JAVIER: *sighs* Young Master, must you always be so dramatic?",
+      "LLOYD: Javier! Support me properly!",
+      "JAVIER: ...As you wish, Young Master.",
+      "LLOYD: Now then, let me show you my Construction Skills!"
     ];
 
     let dialogIndex = 0;
@@ -136,16 +139,16 @@ export class TreasureRoomScene extends Phaser.Scene {
           this.dialogText.setText(dialogs[dialogIndex]);
           
           // Make the speaker bounce
-          if (dialogs[dialogIndex].startsWith('LORD')) {
+          if (dialogs[dialogIndex].startsWith('LLOYD')) {
             this.tweens.add({
-              targets: this.lordFrontiusSprite,
+              targets: this.lloydSprite,
               scale: 3.5,
               duration: 200,
               yoyo: true
             });
-          } else if (dialogs[dialogIndex].startsWith('SIR')) {
+          } else if (dialogs[dialogIndex].startsWith('JAVIER')) {
             this.tweens.add({
-              targets: this.sirJavianSprite,
+              targets: this.javierSprite,
               scale: 3.5,
               duration: 200,
               yoyo: true
@@ -166,7 +169,7 @@ export class TreasureRoomScene extends Phaser.Scene {
     
     // Ultimate cheat: Press L to win instantly (for Lloyd)
     this.input.keyboard?.once('keydown-L', () => {
-      this.dialogText.setText('*Estate Development Reversal Technique!*');
+      this.dialogText.setText('*RP System Activated: Maximum Construction Points!*');
       this.bossHP = 0;
       this.updateBossHP();
       this.cameras.main.flash(1000, 255, 215, 0);
@@ -189,6 +192,39 @@ export class TreasureRoomScene extends Phaser.Scene {
     // Flash effect
     this.cameras.main.flash(200, 255, 255, 255);
     
+    // Lloyd and Javier argue mid-battle!
+    if (this.bossHP < 1000 && this.bossHP > 800 && this.phase === 2) {
+      this.inBattle = false;
+      this.dialogText.setText("LLOYD: Javier! Why aren't you blocking properly?!");
+      
+      this.time.delayedCall(1500, () => {
+        this.dialogText.setText("JAVIER: Young Master, you told me to attack!");
+      });
+      
+      this.time.delayedCall(3000, () => {
+        this.dialogText.setText("LLOYD: I said support me! That means do both!");
+      });
+      
+      this.time.delayedCall(4500, () => {
+        this.dialogText.setText("JAVIER: That's physically impossible, Young Master.");
+      });
+      
+      this.time.delayedCall(6000, () => {
+        this.dialogText.setText("LLOYD: Nothing's impossible with the power of money!");
+      });
+      
+      this.time.delayedCall(7500, () => {
+        this.dialogText.setText("JAVIER: *deep sigh* As you wish...");
+      });
+      
+      this.time.delayedCall(9000, () => {
+        this.dialogText.setText("LLOYD: And remember - water is good for concentration!");
+        this.inBattle = true;
+        this.beginTrueCombat();
+      });
+      return;
+    }
+    
     if (this.bossHP <= 0) {
       this.defeatTrueDemonKing();
     } else {
@@ -200,10 +236,14 @@ export class TreasureRoomScene extends Phaser.Scene {
     this.phase++;
     
     const attacks = [
-      "LORD FRONTIUS: Behold my Construction Magic!",
-      "SIR JAVIAN: My blade protects Lord Frontius!",
-      "LORD FRONTIUS: Estate Expansion Technique!",
-      "LORD FRONTIUS: Compound Interest Attack!"
+      "LLOYD: Behold! Intermediate Construction Skill!",
+      "JAVIER: I will protect Young Master... reluctantly.",
+      "LLOYD: Estate Development Technique!",
+      "LLOYD: Tax Collection Ultimate Move!",
+      "JAVIER: Young Master, that's not a real attack!",
+      "LLOYD: Shut up and keep swinging, Javier!",
+      "JAVIER: *sighs deeply* Yes, Young Master.",
+      "LLOYD: Remember, water is good! And so is profit!"
     ];
     
     this.dialogText.setText(attacks[this.phase % attacks.length]);
@@ -211,10 +251,10 @@ export class TreasureRoomScene extends Phaser.Scene {
     // Both bosses attack with combo
     const { width, height } = this.cameras.main;
     
-    // Lord Frontius shoots golden coins
+    // Lloyd shoots golden coins (his precious money!)
     for (let i = 0; i < 8; i++) {
       this.time.delayedCall(i * 150, () => {
-        const coin = this.add.circle(this.lordFrontiusSprite.x, this.lordFrontiusSprite.y, 15, 0xFFD700);
+        const coin = this.add.circle(this.lloydSprite.x, this.lloydSprite.y, 15, 0xFFD700);
         this.tweens.add({
           targets: coin,
           x: Math.random() * width,
@@ -227,7 +267,7 @@ export class TreasureRoomScene extends Phaser.Scene {
       });
     }
     
-    // Sir Javian slashes
+    // Javier's reluctant but deadly slash
     const slash = this.add.rectangle(width / 2, height - 200, width, 5, 0x6666FF, 0.8);
     this.tweens.add({
       targets: slash,
@@ -282,10 +322,10 @@ export class TreasureRoomScene extends Phaser.Scene {
     DemonKingMusic.stop();
     
     // Epic defeat sequence
-    this.dialogText.setText("LORD FRONTIUS: Impossible! My real estate empire!");
+    this.dialogText.setText("LLOYD: My construction points! My money! NOOOOO!");
     
     this.tweens.add({
-      targets: this.lordFrontiusSprite,
+      targets: this.lloydSprite,
       scale: 0,
       rotation: Math.PI * 6,
       alpha: 0,
@@ -293,9 +333,9 @@ export class TreasureRoomScene extends Phaser.Scene {
     });
     
     this.time.delayedCall(500, () => {
-      this.dialogText.setText("SIR JAVIAN: My lord! Noooo!");
+      this.dialogText.setText("JAVIER: Young Master Lloyd!");
       this.tweens.add({
-        targets: this.sirJavianSprite,
+        targets: this.javierSprite,
         scale: 0,
         rotation: -Math.PI * 6,
         alpha: 0,
@@ -354,7 +394,7 @@ export class TreasureRoomScene extends Phaser.Scene {
       strokeThickness: 2
     }).setOrigin(0.5);
     
-    this.add.text(width / 2, height / 2 + 40, 'Lord Frontius and Sir Javian have been vanquished!', {
+    this.add.text(width / 2, height / 2 + 40, 'Lloyd Frontera and Javier Asrahan have been vanquished!', {
       fontSize: '18px',
       fontFamily: 'monospace',
       color: '#FFFFFF'
@@ -433,7 +473,7 @@ export class TreasureRoomScene extends Phaser.Scene {
           fontSize: '64px'
         }).setOrigin(0.5);
         
-        const momText = this.add.text(width / 2, height / 2 + 140, '"Even against the TRUE demon king!" - Mom', {
+        const momText = this.add.text(width / 2, height / 2 + 140, '"Even Lloyd Frontera can\'t beat mom\'s cooking!" - Mom', {
           fontSize: '18px',
           fontFamily: 'monospace',
           color: '#ffccff',
