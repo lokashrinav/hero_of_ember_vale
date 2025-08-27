@@ -112,7 +112,7 @@ export const GAME_MAPS: { [key: string]: MapZone } = {
     ],
     enemies: [
       { type: 'goblin', x: 10, y: 10 },
-      { type: 'goblin', x: 18, y: 18 }
+      { type: 'troll', x: 18, y: 18 }  // BOSS - drops relic shard
     ]
   },
   

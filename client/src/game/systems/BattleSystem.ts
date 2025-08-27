@@ -240,8 +240,10 @@ export class BattleSystem {
     this.battleState = 'ended';
     console.log(`Battle ended! Victory: ${victory}`);
     
+    // Boss enemies (demon, troll) ALWAYS drop relic shards
+    const isBoss = this.enemyData.type === 'demon' || this.enemyData.type === 'troll';
     const rewards = victory ? {
-      relicShard: Math.random() < 0.3 // 30% chance for boss battles
+      relicShard: isBoss // Bosses always drop shards
     } : null;
 
     // Call the scene's endBattle method
