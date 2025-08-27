@@ -11,7 +11,6 @@ export class TreasureRoomScene extends Phaser.Scene {
   private javierHP = 1500;
   private lloydMaxHP = 1500;
   private javierMaxHP = 1500;
-  private doorSprite!: Phaser.GameObjects.Sprite;
   private battleStarted = false;
   private heroHealthBar!: Phaser.GameObjects.Rectangle;
   private heroHealthText!: Phaser.GameObjects.Text;
@@ -42,36 +41,25 @@ export class TreasureRoomScene extends Phaser.Scene {
       });
     }
     
-    // Create magical door first
-    this.doorSprite = this.add.sprite(width / 2, 200, 'enemies', 4);
-    this.doorSprite.setScale(5);
-    this.doorSprite.setTint(0xFFD700);
-    this.doorSprite.setAlpha(0.8);
+    // Create Lord Lloyds Frontera (brown hair, business attire) - STATIC AND VISIBLE
+    this.lloydSprite = this.add.sprite(width / 2 - 100, 200, 'enemies', 0);
+    this.lloydSprite.setScale(4);
+    this.lloydSprite.setTint(0xD2691E); // Brown tint for hair and coat
     
-    // Create Lloyds Fronteras (blonde hair, fancy suit)
-    this.lloydSprite = this.add.sprite(width / 2 - 80, 180, 'enemies', 0);
-    this.lloydSprite.setScale(3.5);
-    this.lloydSprite.setTint(0xFFDDAA); // Rich blonde
-    this.lloydSprite.setVisible(false);
+    // Create Sir Javiers Asrahan (silver hair, blue uniform) - STATIC AND VISIBLE
+    this.javierSprite = this.add.sprite(width / 2 + 100, 200, 'enemies', 1);
+    this.javierSprite.setScale(4);
+    this.javierSprite.setTint(0x4169E1); // Blue uniform tint
     
-    // Create Javiers Asrahans (silver-haired knight with aura)
-    this.javierSprite = this.add.sprite(width / 2 + 80, 180, 'enemies', 1);
-    this.javierSprite.setScale(3.5);
-    this.javierSprite.setTint(0xE0E0FF); // Silver with blue aura
-    this.javierSprite.setVisible(false);
+    // Add static glowing auras - VISIBLE
+    const lloydAura = this.add.circle(this.lloydSprite.x, this.lloydSprite.y, 70, 0xFFD700, 0.2);
+    const javierAura = this.add.circle(this.javierSprite.x, this.javierSprite.y, 70, 0x6666FF, 0.2);
     
-    // Add glowing aura effects
-    const lloydAura = this.add.circle(0, 0, 60, 0xFFD700, 0.3);
-    lloydAura.setVisible(false);
-    const javierAura = this.add.circle(0, 0, 60, 0x6666FF, 0.3);
-    javierAura.setVisible(false);
-    
-    // Pulsing door effect
+    // Static glow effects for the auras
     this.tweens.add({
-      targets: this.doorSprite,
-      scale: { from: 5, to: 5.5 },
-      alpha: { from: 0.8, to: 1 },
-      duration: 1500,
+      targets: [lloydAura, javierAura],
+      alpha: { from: 0.2, to: 0.4 },
+      duration: 2000,
       yoyo: true,
       repeat: -1,
       ease: 'Sine.easeInOut'
@@ -138,8 +126,10 @@ export class TreasureRoomScene extends Phaser.Scene {
       wordWrap: { width: width - 100 }
     }).setOrigin(0.5);
     
-    // Show door entry prompt
-    this.showDoorEntry();
+    // Start battle immediately - they're already in the treasure room!
+    this.time.delayedCall(1000, () => {
+      this.startTrueBattle();
+    });
   }
 
   private startTrueBattle() {
@@ -604,78 +594,6 @@ export class TreasureRoomScene extends Phaser.Scene {
     }
   }
   
-  private showDoorEntry() {
-    const { width, height } = this.cameras.main;
-    
-    this.dialogText.setText('A mysterious golden door blocks your path...');
-    
-    this.time.delayedCall(2000, () => {
-      this.dialogText.setText('Press SPACE to enter the Treasure Room');
-      
-      this.input.keyboard?.once('keydown-SPACE', () => {
-        // Door opening sequence
-        this.dialogText.setText('The door creaks open...');
-        
-        this.tweens.add({
-          targets: this.doorSprite,
-          alpha: 0,
-          scale: 8,
-          duration: 1500,
-          ease: 'Power2.easeOut',
-          onComplete: () => {
-            this.doorSprite.destroy();
-            this.revealBosses();
-          }
-        });
-        
-        this.cameras.main.flash(1000, 255, 215, 0);
-      });
-    });
-  }
-  
-  private revealBosses() {
-    const { width, height } = this.cameras.main;
-    
-    // Show the bosses
-    this.lloydSprite.setVisible(true);
-    this.javierSprite.setVisible(true);
-    
-    // Add floating effects
-    this.tweens.add({
-      targets: this.lloydSprite,
-      y: '+=15',
-      duration: 2000,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut'
-    });
-    
-    this.tweens.add({
-      targets: this.javierSprite,
-      y: '+=12',
-      duration: 1800,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut'
-    });
-    
-    // Add glowing effects
-    const lloydGlow = this.add.circle(this.lloydSprite.x, this.lloydSprite.y, 70, 0xFFD700, 0.2);
-    const javierGlow = this.add.circle(this.javierSprite.x, this.javierSprite.y, 70, 0x6666FF, 0.2);
-    
-    this.tweens.add({
-      targets: [lloydGlow, javierGlow],
-      scale: { from: 1, to: 1.3 },
-      alpha: { from: 0.2, to: 0.4 },
-      duration: 1500,
-      yoyo: true,
-      repeat: -1
-    });
-    
-    this.time.delayedCall(1000, () => {
-      this.startTrueBattle();
-    });
-  }
   
   private showBossDefeatReaction() {
     if (this.lloydHP <= 0 && this.javierHP > 0) {
