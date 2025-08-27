@@ -527,6 +527,9 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private createNPCs() {
+    const saveData = GameManager.getInstance().saveSystem.getSaveData();
+    const trueDemonKingDefeated = saveData?.trueDemonKingDefeated || false;
+    
     // Create NPCs for current map
     this.currentMap.npcs?.forEach((npcData, index) => {
       let npc;
@@ -537,23 +540,63 @@ export class OverworldScene extends Phaser.Scene {
           // Mother sprite
           npc = this.physics.add.sprite(npcData.x * 32, npcData.y * 32, 'mother');
           npc.setScale(0.9);
+          
+          // Special dialogue if true demon king is defeated
+          if (trueDemonKingDefeated) {
+            npc.setData('dialog', [
+              "MOTHER: My baby! You're home! *tears of joy stream down her face*",
+              "MOTHER: We heard the news! The True Demon King is defeated!",
+              "MOTHER: I'm so proud of you, my brave hero!",
+              "MOTHER: You not only saved Ember Vale, but the entire world!",
+              "MOTHER: Your father and I never doubted you for a moment.",
+              "MOTHER: Come here, let me look at you... still in one piece!",
+              "MOTHER: I made your favorite meal to celebrate your return!",
+              "MOTHER: Even Water herself couldn't match your strength!",
+              "MOTHER: You've become the greatest hero in history!",
+              "MOTHER: But most importantly... you came home safe.",
+              "*She hugs you tightly, crying tears of pure joy and pride*"
+            ]);
+          } else {
+            npc.setData('dialog', npcData.dialog);
+          }
         } else if (index === 1) {
           // Father sprite
           npc = this.physics.add.sprite(npcData.x * 32, npcData.y * 32, 'father');
           npc.setScale(0.9);
+          
+          // Special dialogue if true demon king is defeated
+          if (trueDemonKingDefeated) {
+            npc.setData('dialog', [
+              "FATHER: Son! The legendary hero returns!",
+              "FATHER: You've done what I could only dream of.",
+              "FATHER: Defeating not just the Demon King, but Water and Knight!",
+              "FATHER: The True Demon King... gone forever because of you!",
+              "FATHER: I've never been more proud in my entire life.",
+              "FATHER: The way you commanded those spirits... magnificent!",
+              "FATHER: You've surpassed every hero that came before you.",
+              "FATHER: Ember Vale will build statues in your honor!",
+              "FATHER: But to me, you'll always be my son first, hero second.",
+              "FATHER: You kept your promise. You saved everyone.",
+              "FATHER: Welcome home, champion. Welcome home.",
+              "*He pulls you into the strongest hug you've ever felt*"
+            ]);
+          } else {
+            npc.setData('dialog', npcData.dialog);
+          }
         } else {
           // Generic NPC
           npc = this.physics.add.sprite(npcData.x * 32, npcData.y * 32, 'player', 0);
           npc.setTint(0x8B4513);
+          npc.setData('dialog', npcData.dialog);
         }
       } else {
         // Generic NPCs in other areas
         npc = this.physics.add.sprite(npcData.x * 32, npcData.y * 32, 'player', 0);
         npc.setScale(0.8);
         npc.setTint(0x8B4513);
+        npc.setData('dialog', npcData.dialog);
       }
       
-      npc.setData('dialog', npcData.dialog);
       this.npcs.add(npc);
     });
     

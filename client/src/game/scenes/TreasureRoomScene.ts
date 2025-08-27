@@ -343,7 +343,7 @@ export class TreasureRoomScene extends Phaser.Scene {
     
     // Calculate combined damage from ALL spirits
     const saveData = GameManager.getInstance().saveSystem.getSaveData();
-    const lunchBoost = saveData?.hasLunchBoost ? 10 : 1; // 10x DAMAGE WITH LUNCH BOOST!
+    const lunchBoost = saveData?.hasLunchBoost ? 2 : 1; // Double damage with lunch boost
     
     console.log(`🍱 TREASURE ROOM ATTACK - Lunch Boost Active: ${saveData?.hasLunchBoost}, Multiplier: ${lunchBoost}x`);
     
@@ -792,7 +792,7 @@ export class TreasureRoomScene extends Phaser.Scene {
           strokeThickness: 1
         }).setOrigin(0.5);
         
-        const boostText = this.add.text(width / 2, height / 2 + 180, '💪 10x DAMAGE BOOST ACTIVATED! 💪', {
+        const boostText = this.add.text(width / 2, height / 2 + 180, '💪 DOUBLE DAMAGE ACTIVATED! 💪', {
           fontSize: '24px',
           fontFamily: 'monospace',
           color: '#FFD700',
@@ -803,7 +803,7 @@ export class TreasureRoomScene extends Phaser.Scene {
         // Restore health AND activate 10x damage boost!
         saveData.heroHealth = saveData.maxHealth;
         saveData.momsLunchUsed = true;
-        saveData.hasLunchBoost = true;  // THIS IS THE FIX - ACTIVATE THE 10x DAMAGE!
+        saveData.hasLunchBoost = true;  // Activate the double damage!
         GameManager.getInstance().saveSystem.saveGame();
         this.updateHeroHealthBar();
         
