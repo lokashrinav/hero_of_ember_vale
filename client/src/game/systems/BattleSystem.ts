@@ -69,7 +69,10 @@ export class BattleSystem {
 
     if (this.enemyData.hp <= 0) {
       console.log('Enemy defeated! Ending battle...');
-      this.battleState = 'ended';  // Immediately set battle state to prevent further actions
+      // Clear any pending enemy turn UI updates
+      if ((window as any).battleUI) {
+        (window as any).battleUI.setTurn(-1);  // Clear turn indicator
+      }
       this.endBattle(true);
       return;
     }
@@ -216,10 +219,8 @@ export class BattleSystem {
       relicShard: Math.random() < 0.3 // 30% chance for boss battles
     } : null;
 
-    // Small delay to ensure UI updates are visible before ending
-    this.scene.time.delayedCall(500, () => {
-      (this.scene as any).endBattle(victory, rewards);
-    });
+    // Call the scene's endBattle method
+    (this.scene as any).endBattle(victory, rewards);
   }
 
   getCurrentEnemy() {

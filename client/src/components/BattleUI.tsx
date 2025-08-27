@@ -4,6 +4,7 @@ import { GameManager } from '../game/GameManager';
 export const BattleUI: React.FC = () => {
   const [battleState, setBattleState] = useState<any>(null);
   const [isPlayerTurn, setIsPlayerTurn] = useState(true);
+  const [battleEnded, setBattleEnded] = useState(false);
 
   useEffect(() => {
     // This would be updated by the battle system
@@ -20,7 +21,15 @@ export const BattleUI: React.FC = () => {
       if (battleScene) {
         // Set up communication with battle scene
         (window as any).battleUI = {
-          setTurn: (turn: number) => setIsPlayerTurn(turn === 0)
+          setTurn: (turn: number) => {
+            if (turn === -1) {
+              setBattleEnded(true);  // Battle has ended
+              setIsPlayerTurn(false);
+            } else {
+              setIsPlayerTurn(turn === 0);
+              setBattleEnded(false);
+            }
+          }
         };
       }
     }
@@ -101,9 +110,11 @@ export const BattleUI: React.FC = () => {
           alignItems: 'center' 
         }}>
           <div style={{ fontSize: '16px' }}>
-            {isPlayerTurn ? 
-              "Choose your spirit's action!" : 
-              "Enemy is attacking..."
+            {battleEnded ? 
+              "Victory!" :
+              (isPlayerTurn ? 
+                "Choose your spirit's action!" : 
+                "Enemy is attacking...")
             }
           </div>
           <button
