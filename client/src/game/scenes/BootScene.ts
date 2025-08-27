@@ -536,70 +536,62 @@ export class BootScene extends Phaser.Scene {
     ctx.fillRect(dkX + 58, 49, 6, 5);
     ctx.fillRect(dkX + 60, 47, 4, 9);
     
-    // JAVIERS SPRITE - Index 6 (silver hair, blue military uniform with gold trim)
+    // FROST KNIGHT SPRITE - Index 6 (generic ice warrior boss)
     const javX = 6 * 64;
     
-    // Silver/white hair
-    ctx.fillStyle = '#E0E0E0';
+    // Light blue spiky hair (ice theme)
+    ctx.fillStyle = '#87CEEB';
     ctx.fillRect(javX + 24, 12, 16, 8);
-    ctx.fillRect(javX + 22, 14, 20, 6);
-    // Hair shine
-    ctx.fillStyle = '#F5F5F5';
-    ctx.fillRect(javX + 26, 13, 8, 3);
+    ctx.fillRect(javX + 22, 10, 4, 4);
+    ctx.fillRect(javX + 38, 10, 4, 4);
     
     // Face
     ctx.fillStyle = '#FFDBAC';
     ctx.fillRect(javX + 26, 20, 12, 10);
     
-    // Eyes
-    ctx.fillStyle = '#000000';
+    // Blue eyes (ice warrior)
+    ctx.fillStyle = '#4169E1';
     ctx.fillRect(javX + 28, 22, 2, 2);
     ctx.fillRect(javX + 34, 22, 2, 2);
     
-    // Confident smile
+    // Determined expression
     ctx.fillStyle = '#000000';
     ctx.fillRect(javX + 30, 27, 4, 1);
     
-    // Blue military uniform body
-    ctx.fillStyle = '#1E3A8A';
+    // Ice armor body (light blue)
+    ctx.fillStyle = '#4682B4';
     ctx.fillRect(javX + 22, 30, 20, 20);
     
-    // Gold trim and decorations
-    ctx.fillStyle = '#FFD700';
-    // Shoulder epaulettes
-    ctx.fillRect(javX + 20, 30, 4, 4);
-    ctx.fillRect(javX + 40, 30, 4, 4);
-    // Front buttons
-    ctx.fillRect(javX + 30, 32, 2, 2);
-    ctx.fillRect(javX + 30, 36, 2, 2);
-    ctx.fillRect(javX + 30, 40, 2, 2);
-    ctx.fillRect(javX + 30, 44, 2, 2);
-    // Belt
-    ctx.fillRect(javX + 22, 46, 20, 2);
+    // Armor details (darker blue)
+    ctx.fillStyle = '#191970';
+    // Shoulder guards
+    ctx.fillRect(javX + 20, 30, 4, 6);
+    ctx.fillRect(javX + 40, 30, 4, 6);
+    // Chest plate lines
+    ctx.fillRect(javX + 24, 35, 16, 1);
+    ctx.fillRect(javX + 24, 40, 16, 1);
+    ctx.fillRect(javX + 31, 32, 2, 16);
     
-    // White dress shirt collar
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(javX + 28, 28, 8, 3);
-    
-    // Arms (blue uniform sleeves)
-    ctx.fillStyle = '#1E3A8A';
+    // Arms (armored)
+    ctx.fillStyle = '#4682B4';
     ctx.fillRect(javX + 18, 32, 4, 12);
     ctx.fillRect(javX + 42, 32, 4, 12);
     
-    // Right hand holding sword
-    ctx.fillStyle = '#FFDBAC';
-    ctx.fillRect(javX + 18, 44, 4, 4);
-    ctx.fillRect(javX + 42, 44, 4, 4);
+    // Gauntlets
+    ctx.fillStyle = '#191970';
+    ctx.fillRect(javX + 18, 42, 4, 6);
+    ctx.fillRect(javX + 42, 42, 4, 6);
     
-    // SWORD in right hand
-    // Silver blade
-    ctx.fillStyle = '#C0C0C0';
-    ctx.fillRect(javX + 43, 30, 2, 20);
-    ctx.fillRect(javX + 42, 28, 4, 2);
-    // Gold hilt
-    ctx.fillStyle = '#FFD700';
-    ctx.fillRect(javX + 42, 42, 4, 4);
-    ctx.fillRect(javX + 40, 43, 8, 2);
+    // ICE SWORD
+    // Ice blade (light blue)
+    ctx.fillStyle = '#B0E0E6';
+    ctx.fillRect(javX + 44, 26, 3, 24);
+    // Frost effect
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(javX + 45, 28, 1, 20);
+    // Ice guard
+    ctx.fillStyle = '#4682B4';
+    ctx.fillRect(javX + 42, 42, 7, 3);
     
     // Blue uniform pants
     ctx.fillStyle = '#1E3A8A';
