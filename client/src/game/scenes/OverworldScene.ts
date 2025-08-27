@@ -113,37 +113,9 @@ export class OverworldScene extends Phaser.Scene {
           saveData.heroHealth = 4;
           saveData.hasLunchBoost = false;  // No boost yet - you need to be saved first!
           
-          // Give all 9 spirits with higher stats
-          saveData.capturedSpirits = [];
-          saveData.party = [];
-          const allSpirits = [
-            { id: 'shadow_wraith', name: 'Shadow Wraith', type: 'dark', hp: 50, attack: 8, defense: 4, speed: 7 },
-            { id: 'storm_bird', name: 'Storm Bird', type: 'air', hp: 45, attack: 9, defense: 3, speed: 10 },
-            { id: 'frost_sprite', name: 'Frost Sprite', type: 'ice', hp: 40, attack: 7, defense: 5, speed: 6 },
-            { id: 'fire_sprite', name: 'Fire Sprite', type: 'fire', hp: 35, attack: 6, defense: 3, speed: 7 },
-            { id: 'water_wisp', name: 'Water Wisp', type: 'water', hp: 40, attack: 5, defense: 4, speed: 6 },
-            { id: 'earth_golem', name: 'Earth Golem', type: 'earth', hp: 60, attack: 7, defense: 8, speed: 3 },
-            { id: 'wind_dancer', name: 'Wind Dancer', type: 'air', hp: 35, attack: 6, defense: 3, speed: 9 },
-            { id: 'lightning_hawk', name: 'Lightning Hawk', type: 'electric', hp: 40, attack: 8, defense: 4, speed: 8 },
-            { id: 'ember_wisp', name: 'Ember Wisp', type: 'fire', hp: 30, attack: 5, defense: 2, speed: 6 }
-          ];
-          
-          allSpirits.forEach((spiritInfo, index) => {
-            const spirit = {
-              id: spiritInfo.id,
-              name: spiritInfo.name,
-              type: spiritInfo.type,
-              hp: spiritInfo.hp,
-              currentHp: spiritInfo.hp,
-              attack: spiritInfo.attack,
-              defense: spiritInfo.defense,
-              speed: spiritInfo.speed
-            };
-            saveData.capturedSpirits[index] = spirit;
-            if (index < 3) {
-              saveData.party[index] = spirit;
-            }
-          });
+          // Give all 9 spirits (just store their IDs as numbers)
+          saveData.capturedSpirits = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+          saveData.party = [0, 1, 2]; // First 3 spirits in party
           
           // Set 5 relic shards
           saveData.relicShards = 5;
