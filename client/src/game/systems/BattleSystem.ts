@@ -68,6 +68,8 @@ export class BattleSystem {
     });
 
     if (this.enemyData.hp <= 0) {
+      console.log('Enemy defeated! Ending battle...');
+      this.battleState = 'ended';  // Immediately set battle state to prevent further actions
       this.endBattle(true);
       return;
     }
@@ -201,13 +203,23 @@ export class BattleSystem {
   }
 
   private endBattle(victory: boolean) {
+    // Prevent multiple calls to endBattle
+    if (this.battleState === 'ended') {
+      console.log('Battle already ended, skipping duplicate endBattle call');
+      return;
+    }
+    
     this.battleState = 'ended';
+    console.log(`Battle ended! Victory: ${victory}`);
     
     const rewards = victory ? {
       relicShard: Math.random() < 0.3 // 30% chance for boss battles
     } : null;
 
-    (this.scene as any).endBattle(victory, rewards);
+    // Small delay to ensure UI updates are visible before ending
+    this.scene.time.delayedCall(500, () => {
+      (this.scene as any).endBattle(victory, rewards);
+    });
   }
 
   getCurrentEnemy() {
