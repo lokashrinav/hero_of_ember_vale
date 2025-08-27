@@ -353,14 +353,24 @@ export class DemonKingBattle extends Phaser.Scene {
     });
     
     this.time.delayedCall(5000, () => {
-      this.add.text(width / 2, height - 50, 'Press SPACE to enter the Treasure Room', {
+      const spacePrompt = this.add.text(width / 2, height - 50, 'Press SPACE to enter the Treasure Room', {
         fontSize: '18px',
         fontFamily: 'monospace',
         color: '#ffffff'
       }).setOrigin(0.5);
       
-      // Continue to treasure room
-      this.input.keyboard?.once('keydown-SPACE', () => {
+      // Add blinking effect to make it clear it's interactive
+      this.tweens.add({
+        targets: spacePrompt,
+        alpha: { from: 1, to: 0.3 },
+        duration: 800,
+        yoyo: true,
+        repeat: -1
+      });
+      
+      // SPACE listener active immediately when text appears
+      const spaceKey = this.input.keyboard?.addKey('SPACE');
+      spaceKey?.once('down', () => {
         // Save progress
         const saveData = GameManager.getInstance().saveSystem.getSaveData();
         if (saveData) {
