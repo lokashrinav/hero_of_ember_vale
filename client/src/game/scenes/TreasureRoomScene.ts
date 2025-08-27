@@ -7,8 +7,12 @@ export class TreasureRoomScene extends Phaser.Scene {
   private javierSprite!: Phaser.GameObjects.Sprite;
   private dialogText!: Phaser.GameObjects.Text;
   private phase = 0;
-  private bossHP = 2000;
-  private maxHP = 2000;
+  private lloydHP = 1500;
+  private javierHP = 1500;
+  private lloydMaxHP = 1500;
+  private javierMaxHP = 1500;
+  private doorSprite!: Phaser.GameObjects.Sprite;
+  private battleStarted = false;
   private heroHealthBar!: Phaser.GameObjects.Rectangle;
   private heroHealthText!: Phaser.GameObjects.Text;
   private inBattle = false;
@@ -38,28 +42,43 @@ export class TreasureRoomScene extends Phaser.Scene {
       });
     }
     
-    // Create Lloyd Frontera (blonde hair, calculating smile)
-    this.lloydSprite = this.add.sprite(width / 2 - 50, 180, 'enemies', 0);
-    this.lloydSprite.setScale(3);
-    this.lloydSprite.setTint(0xFFFFAA); // Blonde tint
+    // Create magical door first
+    this.doorSprite = this.add.sprite(width / 2, 200, 'enemies', 4);
+    this.doorSprite.setScale(5);
+    this.doorSprite.setTint(0xFFD700);
+    this.doorSprite.setAlpha(0.8);
     
-    // Create Javier Asrahan (silver-haired knight)
-    this.javierSprite = this.add.sprite(width / 2 + 50, 180, 'enemies', 1);
-    this.javierSprite.setScale(3);
-    this.javierSprite.setTint(0xC0C0C0); // Silver hair
+    // Create Lloyd Fronteras (blonde hair, fancy suit)
+    this.lloydSprite = this.add.sprite(width / 2 - 80, 180, 'enemies', 0);
+    this.lloydSprite.setScale(3.5);
+    this.lloydSprite.setTint(0xFFDDAA); // Rich blonde
+    this.lloydSprite.setVisible(false);
     
-    // Add floating effect to both
+    // Create Javier Asrahans (silver-haired knight with aura)
+    this.javierSprite = this.add.sprite(width / 2 + 80, 180, 'enemies', 1);
+    this.javierSprite.setScale(3.5);
+    this.javierSprite.setTint(0xE0E0FF); // Silver with blue aura
+    this.javierSprite.setVisible(false);
+    
+    // Add glowing aura effects
+    const lloydAura = this.add.circle(0, 0, 60, 0xFFD700, 0.3);
+    lloydAura.setVisible(false);
+    const javierAura = this.add.circle(0, 0, 60, 0x6666FF, 0.3);
+    javierAura.setVisible(false);
+    
+    // Pulsing door effect
     this.tweens.add({
-      targets: [this.lloydSprite, this.javierSprite],
-      y: '+=10',
-      duration: 2000,
+      targets: this.doorSprite,
+      scale: { from: 5, to: 5.5 },
+      alpha: { from: 0.8, to: 1 },
+      duration: 1500,
       yoyo: true,
       repeat: -1,
       ease: 'Sine.easeInOut'
     });
     
-    // Boss HP Bar
-    this.add.text(width / 2, 50, 'LLOYD FRONTERA', {
+    // Boss HP Bars - Lloyd
+    this.add.text(width / 4, 50, 'LLOYD FRONTERAS', {
       fontSize: '28px',
       fontFamily: 'monospace',
       color: '#000000',
@@ -67,9 +86,22 @@ export class TreasureRoomScene extends Phaser.Scene {
       strokeThickness: 3
     }).setOrigin(0.5);
     
-    const hpBarBg = this.add.rectangle(width / 2, 80, 400, 25, 0x333333);
-    const hpBar = this.add.rectangle(width / 2, 80, 390, 20, 0xFF00FF);
-    hpBar.name = 'bossHP';
+    const lloydHpBarBg = this.add.rectangle(width / 4, 80, 300, 25, 0x333333);
+    const lloydHpBar = this.add.rectangle(width / 4, 80, 290, 20, 0xFF6600);
+    lloydHpBar.name = 'lloydHP';
+    
+    // Javier HP Bar
+    this.add.text(3 * width / 4, 50, 'JAVIER ASRAHANS', {
+      fontSize: '22px',
+      fontFamily: 'monospace',
+      color: '#000000',
+      stroke: '#FFFFFF',
+      strokeThickness: 3
+    }).setOrigin(0.5);
+    
+    const javierHpBarBg = this.add.rectangle(3 * width / 4, 80, 300, 25, 0x333333);
+    const javierHpBar = this.add.rectangle(3 * width / 4, 80, 290, 20, 0x6666FF);
+    javierHpBar.name = 'javierHP';
     
     // Hero Health Bar
     const saveData = GameManager.getInstance().saveSystem.getSaveData();
@@ -106,8 +138,8 @@ export class TreasureRoomScene extends Phaser.Scene {
       wordWrap: { width: width - 100 }
     }).setOrigin(0.5);
     
-    // Start the true battle sequence
-    this.startTrueBattle();
+    // Show door entry prompt
+    this.showDoorEntry();
   }
 
   private startTrueBattle() {
@@ -117,7 +149,7 @@ export class TreasureRoomScene extends Phaser.Scene {
       "JAVIER: Young Master Lloyd, this is highly inappropriate.",
       "LLOYD: Quiet, Javier! I'm trying to run a business here!",
       "LLOYD: Anyway, congratulations on finding my treasure room!",
-      "LLOYD: Too bad it's all mine. I'm Lloyd Frontera, the REAL boss!",
+      "LLOYD: Too bad it's all mine. I'm Lloyd Fronteras, the REAL boss!",
       "LLOYD: Water is good! And so is making money from this dungeon!",
       "JAVIER: *sighs* Young Master, must you always be so dramatic?",
       "LLOYD: Javier! Support me properly!",
@@ -170,7 +202,8 @@ export class TreasureRoomScene extends Phaser.Scene {
     // Ultimate cheat: Press L to win instantly (for Lloyd)
     this.input.keyboard?.once('keydown-L', () => {
       this.dialogText.setText('*RP System Activated: Maximum Construction Points!*');
-      this.bossHP = 0;
+      this.lloydHP = 0;
+      this.javierHP = 0;
       this.updateBossHP();
       this.cameras.main.flash(1000, 255, 215, 0);
       this.time.delayedCall(1000, () => {
@@ -184,16 +217,19 @@ export class TreasureRoomScene extends Phaser.Scene {
   }
 
   private performAttack() {
-    // Player attacks
-    const damage = 100 + Math.floor(Math.random() * 50);
-    this.bossHP -= damage;
+    // Player attacks both bosses
+    const lloydDamage = 80 + Math.floor(Math.random() * 40);
+    const javierDamage = 60 + Math.floor(Math.random() * 30);
+    
+    this.lloydHP -= lloydDamage;
+    this.javierHP -= javierDamage;
     this.updateBossHP();
     
     // Flash effect
     this.cameras.main.flash(200, 255, 255, 255);
     
     // Lloyd and Javier argue mid-battle!
-    if (this.bossHP < 1000 && this.bossHP > 800 && this.phase === 2) {
+    if (this.lloydHP < 800 && this.javierHP < 800 && this.phase === 2) {
       this.inBattle = false;
       this.dialogText.setText("LLOYD: Javier! Why aren't you blocking properly?!");
       
@@ -225,8 +261,11 @@ export class TreasureRoomScene extends Phaser.Scene {
       return;
     }
     
-    if (this.bossHP <= 0) {
+    if (this.lloydHP <= 0 && this.javierHP <= 0) {
       this.defeatTrueDemonKing();
+    } else if (this.lloydHP <= 0 || this.javierHP <= 0) {
+      // One boss defeated, show reaction but continue battle
+      this.showBossDefeatReaction();
     } else {
       this.bossCounterAttack();
     }
@@ -301,10 +340,17 @@ export class TreasureRoomScene extends Phaser.Scene {
   }
 
   private updateBossHP() {
-    const hpBar = this.children.getByName('bossHP') as Phaser.GameObjects.Rectangle;
-    if (hpBar) {
-      const hpPercent = Math.max(0, this.bossHP / this.maxHP);
-      hpBar.width = 390 * hpPercent;
+    const lloydHpBar = this.children.getByName('lloydHP') as Phaser.GameObjects.Rectangle;
+    const javierHpBar = this.children.getByName('javierHP') as Phaser.GameObjects.Rectangle;
+    
+    if (lloydHpBar) {
+      const lloydPercent = Math.max(0, this.lloydHP / this.lloydMaxHP);
+      lloydHpBar.width = 290 * lloydPercent;
+    }
+    
+    if (javierHpBar) {
+      const javierPercent = Math.max(0, this.javierHP / this.javierMaxHP);
+      javierHpBar.width = 290 * javierPercent;
     }
   }
 
@@ -321,19 +367,25 @@ export class TreasureRoomScene extends Phaser.Scene {
     this.inBattle = false;
     DemonKingMusic.stop();
     
-    // Epic defeat sequence
-    this.dialogText.setText("LLOYD: My construction points! My money! NOOOOO!");
-    
-    this.tweens.add({
-      targets: this.lloydSprite,
-      scale: 0,
-      rotation: Math.PI * 6,
-      alpha: 0,
-      duration: 2000
-    });
-    
-    this.time.delayedCall(500, () => {
-      this.dialogText.setText("JAVIER: Young Master Lloyd!");
+    // Epic defeat sequence - different messages based on who dies first
+    if (this.lloydHP <= 0 && this.javierHP > 0) {
+      this.dialogText.setText("LLOYD: My construction points! My money! NOOOOO!");
+      this.tweens.add({
+        targets: this.lloydSprite,
+        scale: 0,
+        rotation: Math.PI * 6,
+        alpha: 0,
+        duration: 2000
+      });
+      
+      this.time.delayedCall(500, () => {
+        this.dialogText.setText("JAVIER: Young Master Lloyd! I will avenge you!");
+        // Javier becomes more powerful when Lloyd falls
+        this.javierHP = Math.min(this.javierMaxHP, this.javierHP + 300);
+        this.updateBossHP();
+      });
+    } else if (this.javierHP <= 0 && this.lloydHP > 0) {
+      this.dialogText.setText("JAVIER: I have failed... Young Master...");
       this.tweens.add({
         targets: this.javierSprite,
         scale: 0,
@@ -341,7 +393,35 @@ export class TreasureRoomScene extends Phaser.Scene {
         alpha: 0,
         duration: 2000
       });
-    });
+      
+      this.time.delayedCall(500, () => {
+        this.dialogText.setText("LLOYD: JAVIER! How dare you harm my knight!");
+        // Lloyd becomes enraged when Javier falls
+        this.lloydHP = Math.min(this.lloydMaxHP, this.lloydHP + 400);
+        this.updateBossHP();
+      });
+    } else {
+      // Both defeated at the same time
+      this.dialogText.setText("LLOYD: My construction points! My money! NOOOOO!");
+      this.tweens.add({
+        targets: this.lloydSprite,
+        scale: 0,
+        rotation: Math.PI * 6,
+        alpha: 0,
+        duration: 2000
+      });
+      
+      this.time.delayedCall(500, () => {
+        this.dialogText.setText("JAVIER: Young Master Lloyd!");
+        this.tweens.add({
+          targets: this.javierSprite,
+          scale: 0,
+          rotation: -Math.PI * 6,
+          alpha: 0,
+          duration: 2000
+        });
+      });
+    }
     
     this.cameras.main.flash(2000, 255, 255, 255);
     
@@ -394,7 +474,7 @@ export class TreasureRoomScene extends Phaser.Scene {
       strokeThickness: 2
     }).setOrigin(0.5);
     
-    this.add.text(width / 2, height / 2 + 40, 'Lloyd Frontera and Javier Asrahan have been vanquished!', {
+    this.add.text(width / 2, height / 2 + 40, 'Lloyd Fronteras and Javier Asrahans have been vanquished!', {
       fontSize: '18px',
       fontFamily: 'monospace',
       color: '#FFFFFF'
@@ -428,6 +508,7 @@ export class TreasureRoomScene extends Phaser.Scene {
       const saveData = GameManager.getInstance().saveSystem.getSaveData();
       if (saveData) {
         saveData.trueDemonKingDefeated = true;
+        saveData.gameProgress = 100; // True completion!
         GameManager.getInstance().saveSystem.saveGame();
       }
       this.scene.start('OverworldScene');
@@ -473,7 +554,7 @@ export class TreasureRoomScene extends Phaser.Scene {
           fontSize: '64px'
         }).setOrigin(0.5);
         
-        const momText = this.add.text(width / 2, height / 2 + 140, '"Even Lloyd Frontera can\'t beat mom\'s cooking!" - Mom', {
+        const momText = this.add.text(width / 2, height / 2 + 140, '"Even Lloyd Fronteras can\'t beat mom\'s cooking!" - Mom', {
           fontSize: '18px',
           fontFamily: 'monospace',
           color: '#ffccff',
@@ -521,5 +602,107 @@ export class TreasureRoomScene extends Phaser.Scene {
         this.scene.start('MainMenuScene');
       });
     }
+  }
+  
+  private showDoorEntry() {
+    const { width, height } = this.cameras.main;
+    
+    this.dialogText.setText('A mysterious golden door blocks your path...');
+    
+    this.time.delayedCall(2000, () => {
+      this.dialogText.setText('Press SPACE to enter the Treasure Room');
+      
+      this.input.keyboard?.once('keydown-SPACE', () => {
+        // Door opening sequence
+        this.dialogText.setText('The door creaks open...');
+        
+        this.tweens.add({
+          targets: this.doorSprite,
+          alpha: 0,
+          scale: 8,
+          duration: 1500,
+          ease: 'Power2.easeOut',
+          onComplete: () => {
+            this.doorSprite.destroy();
+            this.revealBosses();
+          }
+        });
+        
+        this.cameras.main.flash(1000, 255, 215, 0);
+      });
+    });
+  }
+  
+  private revealBosses() {
+    const { width, height } = this.cameras.main;
+    
+    // Show the bosses
+    this.lloydSprite.setVisible(true);
+    this.javierSprite.setVisible(true);
+    
+    // Add floating effects
+    this.tweens.add({
+      targets: this.lloydSprite,
+      y: '+=15',
+      duration: 2000,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut'
+    });
+    
+    this.tweens.add({
+      targets: this.javierSprite,
+      y: '+=12',
+      duration: 1800,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut'
+    });
+    
+    // Add glowing effects
+    const lloydGlow = this.add.circle(this.lloydSprite.x, this.lloydSprite.y, 70, 0xFFD700, 0.2);
+    const javierGlow = this.add.circle(this.javierSprite.x, this.javierSprite.y, 70, 0x6666FF, 0.2);
+    
+    this.tweens.add({
+      targets: [lloydGlow, javierGlow],
+      scale: { from: 1, to: 1.3 },
+      alpha: { from: 0.2, to: 0.4 },
+      duration: 1500,
+      yoyo: true,
+      repeat: -1
+    });
+    
+    this.time.delayedCall(1000, () => {
+      this.startTrueBattle();
+    });
+  }
+  
+  private showBossDefeatReaction() {
+    if (this.lloydHP <= 0 && this.javierHP > 0) {
+      this.dialogText.setText("JAVIER: Young Master! I'll make them pay!");
+      this.tweens.add({
+        targets: this.lloydSprite,
+        alpha: 0.3,
+        tint: 0x666666,
+        duration: 1000
+      });
+      // Javier gets stronger
+      this.javierHP = Math.min(this.javierMaxHP, this.javierHP + 200);
+    } else if (this.javierHP <= 0 && this.lloydHP > 0) {
+      this.dialogText.setText("LLOYD: You hurt my knight! Now I'm REALLY mad!");
+      this.tweens.add({
+        targets: this.javierSprite,
+        alpha: 0.3,
+        tint: 0x666666,
+        duration: 1000
+      });
+      // Lloyd gets enraged
+      this.lloydHP = Math.min(this.lloydMaxHP, this.lloydHP + 300);
+    }
+    
+    this.updateBossHP();
+    this.time.delayedCall(2000, () => {
+      this.bossCounterAttack();
+    });
   }
 }
