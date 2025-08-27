@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { GameManager } from '../game/GameManager';
+import { SPIRITS_DATA } from '../game/data/GameData';
 
 export const BattleUI: React.FC = () => {
   const [battleState, setBattleState] = useState<any>(null);
@@ -82,26 +83,36 @@ export const BattleUI: React.FC = () => {
           gap: '10px',
           marginBottom: '20px'
         }}>
-          {[0, 1, 2].map(index => (
-            <button
-              key={index}
-              disabled={battleState.currentTurn !== 0 || !battleState.playerParty[index]}
-              style={{
-                padding: '15px',
-                background: battleState.playerParty[index] ? '#333' : '#666',
-                color: 'white',
-                border: '1px solid #999',
-                cursor: battleState.playerParty[index] ? 'pointer' : 'not-allowed',
-                borderRadius: '5px'
-              }}
-              onClick={() => handleAttack(index)}
-            >
-              {battleState.playerParty[index] ? 
-                `Spirit ${index + 1}\nAttack` : 
-                'Empty'
-              }
-            </button>
-          ))}
+          {[0, 1, 2].map(index => {
+            const saveData = GameManager.getInstance().saveSystem.getSaveData();
+            const spiritIndex = saveData?.party?.[index];
+            const spiritData = spiritIndex !== undefined ? SPIRITS_DATA[spiritIndex] : null;
+            
+            return (
+              <button
+                key={index}
+                disabled={!isPlayerTurn || battleEnded || !battleState.playerParty[index]}
+                style={{
+                  padding: '15px',
+                  background: battleState.playerParty[index] ? 
+                    (isPlayerTurn && !battleEnded ? '#4444ff' : '#333') : '#666',
+                  color: 'white',
+                  border: '1px solid #999',
+                  cursor: battleState.playerParty[index] && isPlayerTurn && !battleEnded ? 'pointer' : 'not-allowed',
+                  borderRadius: '5px',
+                  fontSize: '14px',
+                  fontFamily: 'monospace',
+                  whiteSpace: 'pre-line'
+                }}
+                onClick={() => handleAttack(index)}
+              >
+                {battleState.playerParty[index] ? 
+                  `${spiritData?.name || `Spirit ${index + 1}`}\nAttack` : 
+                  'Empty'
+                }
+              </button>
+            );
+          })}
         </div>
         
         <div style={{ 
