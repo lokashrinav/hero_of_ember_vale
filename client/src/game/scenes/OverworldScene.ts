@@ -7,6 +7,7 @@ import { DialogSystem } from '../systems/DialogSystem';
 import { SPIRITS_DATA, ENEMIES_DATA } from '../data/GameData';
 import { GAME_MAPS, MapZone } from '../data/Maps';
 import { getWarmVillageMusic } from '../audio/WarmVillageMusic';
+import { DemonKingMusic } from '../audio/DemonKingMusic';
 
 export class OverworldScene extends Phaser.Scene {
   private player!: Player;
@@ -715,6 +716,11 @@ export class OverworldScene extends Phaser.Scene {
     if (this.isDialogueActive) return;
     this.isDialogueActive = true;
     
+    // Stop all current music and play demon king theme
+    this.sound.stopAll();
+    getWarmVillageMusic().stop();
+    DemonKingMusic.play(0.4);
+    
     // Pause player movement
     this.player.sprite.setVelocity(0, 0);
     const playerSpeed = (this.player as any).speed;
@@ -803,6 +809,9 @@ export class OverworldScene extends Phaser.Scene {
           (this.player as any).speed = playerSpeed;
           spaceKey?.destroy();
           this.isDialogueActive = false;
+          
+          // Stop demon king music before battle
+          DemonKingMusic.stop();
           
           // Start the boss battle
           this.scene.start('DemonKingBattle');

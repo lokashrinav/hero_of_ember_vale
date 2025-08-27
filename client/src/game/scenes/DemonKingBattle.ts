@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GameManager } from '../GameManager';
 import { SPIRITS_DATA } from '../data/GameData';
+import { DemonKingMusic } from '../audio/DemonKingMusic';
 
 export class DemonKingBattle extends Phaser.Scene {
   private demonKingSprite!: Phaser.GameObjects.Sprite;
@@ -19,6 +20,9 @@ export class DemonKingBattle extends Phaser.Scene {
     
     // Epic battle background
     this.cameras.main.setBackgroundColor('#1a0033');
+    
+    // Play epic demon king battle music
+    DemonKingMusic.play(0.5);
     
     // Add some particle effects for atmosphere
     const particles = this.add.particles(0, 0, 'enemies', {
@@ -201,14 +205,9 @@ export class DemonKingBattle extends Phaser.Scene {
     
     this.cameras.main.shake(500, 0.02);
     
-    // Continue battle after attack
+    // Continue battle after attack (only end when health is depleted)
     this.time.delayedCall(2000, () => {
-      if (this.phase >= 3) {
-        this.dialogText.setText("DEMON KING: Impossible! This cannot be!");
-        this.time.delayedCall(2000, () => this.defeatDemonKing());
-      } else {
-        this.beginCombat();
-      }
+      this.beginCombat();
     });
   }
 
@@ -244,6 +243,9 @@ export class DemonKingBattle extends Phaser.Scene {
 
   private showVictory() {
     const { width, height } = this.cameras.main;
+    
+    // Stop demon king music on victory
+    DemonKingMusic.stop();
     
     // Clear screen
     this.cameras.main.setBackgroundColor('#000000');
