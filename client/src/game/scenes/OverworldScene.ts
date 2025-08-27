@@ -155,6 +155,9 @@ export class OverworldScene extends Phaser.Scene {
       });
     });
 
+    // Setup physics world bounds to match the map size
+    this.physics.world.setBounds(0, 0, this.tilemap.widthInPixels, this.tilemap.heightInPixels);
+    
     // Setup camera
     this.cameras.main.setBounds(0, 0, this.tilemap.widthInPixels, this.tilemap.heightInPixels);
     this.cameras.main.startFollow(this.player.sprite);
