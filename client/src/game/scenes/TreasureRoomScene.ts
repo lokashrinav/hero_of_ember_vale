@@ -333,7 +333,7 @@ export class TreasureRoomScene extends Phaser.Scene {
     
     // Calculate combined damage from ALL spirits
     const saveData = GameManager.getInstance().saveSystem.getSaveData();
-    const lunchBoost = saveData?.hasLunchBoost ? 3 : 1; // Lunch boost TRIPLES attack power!
+    const lunchBoost = saveData?.hasLunchBoost ? 5 : 1; // Lunch boost gives 5x attack power!
     
     let totalWaterDamage = 0;
     let totalKnightDamage = 0;
