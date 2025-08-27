@@ -73,7 +73,24 @@ export class BattleSystem {
       if ((window as any).battleUI) {
         (window as any).battleUI.setTurn(-1);  // Clear turn indicator
       }
-      this.endBattle(true);
+      
+      // Make the enemy sprite fade out immediately
+      const battleScene = this.scene as any;
+      if (battleScene.enemySprites && battleScene.enemySprites.length > 0) {
+        battleScene.enemySprites.forEach((sprite: any) => {
+          this.scene.tweens.add({
+            targets: sprite,
+            alpha: 0,
+            duration: 500,
+            ease: 'Power2'
+          });
+        });
+      }
+      
+      // Delay ending battle slightly so fade is visible
+      this.scene.time.delayedCall(600, () => {
+        this.endBattle(true);
+      });
       return;
     }
 
@@ -89,24 +106,28 @@ export class BattleSystem {
   private enemyTurn() {
     if (this.battleState !== 'active') return;
 
-    // Enemy attacks the HERO (not spirits!)
-    const saveData = GameManager.getInstance().saveSystem.getSaveData();
-    if (saveData) {
-      // Enemy deals damage to hero
-      const heroDamage = Math.floor(Math.random() * 10 + 5); // 5-15 damage
-      saveData.heroHealth = Math.max(0, saveData.heroHealth - heroDamage);
-      GameManager.getInstance().saveSystem.saveGame();
-      
-      console.log(`Enemy attacks Hero for ${heroDamage} damage! Hero health: ${saveData.heroHealth}`);
-      
-      // Check if hero is defeated
-      if (saveData.heroHealth <= 0) {
-        this.handleHeroDefeat();
-        return;
+    // Only bosses attack the hero directly
+    const isBoss = this.enemyData.type === 'demon' || this.enemyData.name?.toLowerCase().includes('king');
+    
+    if (isBoss) {
+      const saveData = GameManager.getInstance().saveSystem.getSaveData();
+      if (saveData) {
+        // Boss deals damage to hero
+        const heroDamage = Math.floor(Math.random() * 10 + 5); // 5-15 damage
+        saveData.heroHealth = Math.max(0, saveData.heroHealth - heroDamage);
+        GameManager.getInstance().saveSystem.saveGame();
+        
+        console.log(`Boss attacks Hero for ${heroDamage} damage! Hero health: ${saveData.heroHealth}`);
+        
+        // Check if hero is defeated
+        if (saveData.heroHealth <= 0) {
+          this.handleHeroDefeat();
+          return;
+        }
       }
     }
     
-    // Enemy also attacks random player spirit
+    // Enemy attacks random player spirit
     const aliveSpirits = this.playerParty.filter(s => s.currentHp > 0);
     if (aliveSpirits.length === 0) {
       this.endBattle(false);

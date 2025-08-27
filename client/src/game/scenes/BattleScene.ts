@@ -126,16 +126,6 @@ export class BattleScene extends Phaser.Scene {
       const hpPercent = Math.max(0, battleData.enemyHP / battleData.enemyMaxHP);
       const maxWidth = (hpBar as any).maxWidth || 110;
       hpBar.width = maxWidth * hpPercent;
-      
-      // If enemy is defeated, fade out the enemy sprite
-      if (battleData.enemyHP <= 0 && this.enemySprites.length > 0) {
-        this.tweens.add({
-          targets: this.enemySprites,
-          alpha: 0,
-          duration: 500,
-          ease: 'Power2'
-        });
-      }
     }
     
     // Update player spirit HP bars if needed
