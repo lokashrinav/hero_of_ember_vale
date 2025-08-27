@@ -345,15 +345,24 @@ export class TreasureRoomScene extends Phaser.Scene {
     const saveData = GameManager.getInstance().saveSystem.getSaveData();
     const lunchBoost = saveData?.hasLunchBoost ? 10 : 1; // 10x DAMAGE WITH LUNCH BOOST!
     
+    console.log(`🍱 TREASURE ROOM ATTACK - Lunch Boost Active: ${saveData?.hasLunchBoost}, Multiplier: ${lunchBoost}x`);
+    
     let totalWaterDamage = 0;
     let totalKnightDamage = 0;
     
     // Each spirit contributes damage
     aliveSpirits.forEach(spirit => {
       const baseDamage = spirit.attack * 2 * lunchBoost;
-      totalWaterDamage += Math.floor(baseDamage + Math.random() * 20);
-      totalKnightDamage += Math.floor(baseDamage * 0.9 + Math.random() * 15);
+      const waterDmg = Math.floor(baseDamage + Math.random() * 20);
+      const knightDmg = Math.floor(baseDamage * 0.9 + Math.random() * 15);
+      
+      console.log(`Spirit ${spirit.name}: Attack=${spirit.attack}, Base=${baseDamage}, Water Dmg=${waterDmg}, Knight Dmg=${knightDmg}`);
+      
+      totalWaterDamage += waterDmg;
+      totalKnightDamage += knightDmg;
     });
+    
+    console.log(`🎯 TOTAL DAMAGE: Water=${totalWaterDamage}, Knight=${totalKnightDamage}`);
     
     // Apply all damage at once
     this.waterHP -= totalWaterDamage;
