@@ -160,6 +160,16 @@ export class DemonKingBattle extends Phaser.Scene {
       });
     });
     
+    // Treasure room cheat: Press T to go directly to treasure room
+    this.input.keyboard?.once('keydown-T', () => {
+      this.dialogText.setText('*Portal to treasure room opened!*');
+      this.cameras.main.flash(500, 255, 215, 0);
+      this.time.delayedCall(500, () => {
+        DemonKingMusic.stop();
+        this.scene.start('TreasureRoomScene');
+      });
+    });
+    
     this.input.keyboard?.once('keydown-SPACE', () => {
       this.performCombinedAttack();
     });
