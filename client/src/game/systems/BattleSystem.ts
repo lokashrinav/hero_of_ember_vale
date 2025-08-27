@@ -221,7 +221,7 @@ export class BattleSystem {
         GameManager.getInstance().saveSystem.saveGame();
         
         const boostText = this.scene.add.text(width / 2, height / 2 + 100, 
-          '💪 Attack power DOUBLED!', {
+          '💪 Attack power 10x!!!', {
           fontSize: '20px',
           fontFamily: 'monospace',
           color: '#FFD700',
@@ -254,7 +254,7 @@ export class BattleSystem {
   private calculateDamage(attack: number, defense: number): number {
     // Check if hero has mom's lunch boost
     const saveData = GameManager.getInstance().saveSystem.getSaveData();
-    const lunchBoost = saveData?.hasLunchBoost ? 5 : 1; // 5x damage with lunch boost!
+    const lunchBoost = saveData?.hasLunchBoost ? 10 : 1; // 10x damage with lunch boost!
     
     const baseDamage = Math.max(5, attack - defense + 10); // Minimum 5 damage, +10 bonus
     const variance = Math.random() * 0.4 + 0.8; // 0.8 to 1.2 multiplier
@@ -262,7 +262,7 @@ export class BattleSystem {
     
     // Debug log to confirm boost is working
     if (saveData?.hasLunchBoost) {
-      console.log(`LUNCH BOOST ACTIVE! Base: ${baseDamage}, Multiplier: ${lunchBoost}x, Final: ${finalDamage}`);
+      console.log(`🍱 LUNCH BOOST ACTIVE! Base: ${baseDamage}, Multiplier: ${lunchBoost}x, Final: ${finalDamage} 🍱`);
     }
     
     return finalDamage;
