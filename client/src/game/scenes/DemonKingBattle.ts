@@ -149,6 +149,17 @@ export class DemonKingBattle extends Phaser.Scene {
   private beginCombat() {
     this.dialogText.setText('Use all your spirits to attack! Press SPACE to unleash their combined power!');
     
+    // Secret cheat: Press K to instantly defeat the demon king
+    this.input.keyboard?.once('keydown-K', () => {
+      this.dialogText.setText('*Secret technique activated!*');
+      this.demonKingHP = 0;
+      this.updateHPBar();
+      this.cameras.main.flash(500, 255, 0, 0);
+      this.time.delayedCall(500, () => {
+        this.defeatDemonKing();
+      });
+    });
+    
     this.input.keyboard?.once('keydown-SPACE', () => {
       this.performCombinedAttack();
     });
@@ -289,68 +300,78 @@ export class DemonKingBattle extends Phaser.Scene {
     DemonKingMusic.stop();
     
     // Clear screen
-    this.cameras.main.setBackgroundColor('#000000');
+    this.cameras.main.setBackgroundColor('#4B0082');
     this.children.removeAll();
     
     // Victory message
-    const victoryText = this.add.text(width / 2, height / 3, 'VICTORY!', {
-      fontSize: '64px',
+    const victoryText = this.add.text(width / 2, height / 3, 'DEMON KING DEFEATED!', {
+      fontSize: '48px',
       fontFamily: 'monospace',
-      color: '#ffff00',
+      color: '#FFD700',
       stroke: '#000000',
       strokeThickness: 4
     }).setOrigin(0.5);
     
-    this.add.text(width / 2, height / 2, 'You have defeated the Demon King!', {
-      fontSize: '24px',
-      fontFamily: 'monospace',
-      color: '#ffffff'
-    }).setOrigin(0.5);
-    
-    this.add.text(width / 2, height / 2 + 50, 'The land of Ember Vale is saved!', {
+    this.add.text(width / 2, height / 2 - 40, 'Wait... what\'s that sound?', {
       fontSize: '20px',
       fontFamily: 'monospace',
       color: '#ffffff'
     }).setOrigin(0.5);
     
-    this.add.text(width / 2, height - 100, 'Thank you for playing!', {
-      fontSize: '18px',
-      fontFamily: 'monospace',
-      color: '#aaaaaa'
-    }).setOrigin(0.5);
-    
-    this.add.text(width / 2, height - 50, 'Press SPACE to start a new adventure', {
-      fontSize: '16px',
-      fontFamily: 'monospace',
-      color: '#666666'
-    }).setOrigin(0.5);
-    
-    // Celebration particles
-    const particles = this.add.particles(width / 2, -20, 'spirits', {
-      frame: [0, 1, 2, 3, 4, 5, 6, 7, 8],
-      x: { min: -200, max: 200 },
-      y: 0,
-      speed: { min: 100, max: 200 },
-      gravityY: 200,
-      scale: { start: 0.5, end: 0.1 },
-      rotate: { min: 0, max: 360 },
-      lifespan: 3000,
-      frequency: 100
+    // Add mysterious text with delay
+    this.time.delayedCall(2000, () => {
+      const mysteryText = this.add.text(width / 2, height / 2 + 20, 'A hidden door opens...', {
+        fontSize: '24px',
+        fontFamily: 'monospace',
+        color: '#FFD700'
+      }).setOrigin(0.5);
+      
+      this.tweens.add({
+        targets: mysteryText,
+        alpha: { from: 0, to: 1 },
+        duration: 1000
+      });
     });
     
-    // Reset the entire game when player presses SPACE
-    this.input.keyboard?.once('keydown-SPACE', () => {
-      // Delete old save data
-      GameManager.getInstance().saveSystem.deleteSave();
+    this.time.delayedCall(3500, () => {
+      const treasureText = this.add.text(width / 2, height / 2 + 80, 'TREASURE ROOM DISCOVERED!', {
+        fontSize: '32px',
+        fontFamily: 'monospace',
+        color: '#FFD700',
+        stroke: '#000000',
+        strokeThickness: 2
+      }).setOrigin(0.5);
       
-      // Create new fresh save
-      GameManager.getInstance().saveSystem.newGame();
+      this.tweens.add({
+        targets: treasureText,
+        scale: { from: 0, to: 1.2 },
+        duration: 500,
+        ease: 'Bounce.easeOut'
+      });
       
-      // Stop all sounds
-      this.sound.stopAll();
+      // Flash golden
+      this.cameras.main.flash(500, 255, 215, 0);
+    });
+    
+    this.time.delayedCall(5000, () => {
+      this.add.text(width / 2, height - 50, 'Press SPACE to enter the Treasure Room', {
+        fontSize: '18px',
+        fontFamily: 'monospace',
+        color: '#ffffff'
+      }).setOrigin(0.5);
       
-      // Start fresh from main menu
-      this.scene.start('MainMenuScene');
+      // Continue to treasure room
+      this.input.keyboard?.once('keydown-SPACE', () => {
+        // Save progress
+        const saveData = GameManager.getInstance().saveSystem.getSaveData();
+        if (saveData) {
+          saveData.gameProgress = 90; // Not quite 100% yet!
+          GameManager.getInstance().saveSystem.saveGame();
+        }
+        
+        // Enter the treasure room with the TRUE demon king!
+        this.scene.start('TreasureRoomScene');
+      });
     });
   }
   

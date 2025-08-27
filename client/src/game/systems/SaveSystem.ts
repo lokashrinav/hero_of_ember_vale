@@ -9,6 +9,7 @@ export interface SaveData {
   heroHealth: number;
   maxHealth: number;
   momsLunchUsed: boolean; // Track if mom's lunch revival has been used
+  trueDemonKingDefeated?: boolean;
 }
 
 export class SaveSystem {
