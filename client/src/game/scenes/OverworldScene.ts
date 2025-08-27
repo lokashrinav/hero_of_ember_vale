@@ -109,9 +109,9 @@ export class OverworldScene extends Phaser.Scene {
         // Activate cheat!
         const saveData = GameManager.getInstance().saveSystem.getSaveData();
         if (saveData) {
-          // Set health to 4 and activate lunchbox
+          // Set health to 4 and have lunch ready (but not boost yet)
           saveData.heroHealth = 4;
-          saveData.hasLunchBoost = true;  // This activates the 5x damage
+          saveData.hasLunchBoost = false;  // No boost yet - you need to be saved first!
           
           // Give all 9 spirits with higher stats
           saveData.capturedSpirits = [];

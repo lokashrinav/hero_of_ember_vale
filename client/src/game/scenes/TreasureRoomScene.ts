@@ -297,13 +297,23 @@ export class TreasureRoomScene extends Phaser.Scene {
     const saveData = GameManager.getInstance().saveSystem.getSaveData();
     if (saveData?.capturedSpirits) {
       // Use ALL captured spirits, not just party
-      this.playerSpirits = saveData.capturedSpirits.map((id: number) => {
-        const spiritData = SPIRITS_DATA[id];
-        return {
-          ...spiritData,
-          id: id,
-          currentHp: spiritData.hp
-        };
+      this.playerSpirits = saveData.capturedSpirits.map((spiritOrId: any) => {
+        // Check if it's already a spirit object (from cheat) or just an ID
+        if (typeof spiritOrId === 'object' && spiritOrId.name) {
+          // It's already a full spirit object from the cheat
+          return {
+            ...spiritOrId,
+            currentHp: spiritOrId.currentHp || spiritOrId.hp
+          };
+        } else {
+          // It's an ID, need to look up the data
+          const spiritData = SPIRITS_DATA[spiritOrId];
+          return {
+            ...spiritData,
+            id: spiritOrId,
+            currentHp: spiritData.hp
+          };
+        }
       });
     }
     
