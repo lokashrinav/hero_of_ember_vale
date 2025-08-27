@@ -123,8 +123,10 @@ export const GAME_MAPS: { [key: string]: MapZone } = {
     height: 20,
     tileData: Array(20).fill(null).map((_, y) =>
       Array(25).fill(null).map((__, x) => {
-        if (x === 0 || x === 24 || y === 0 || y === 19) return 3;
-        if ((x === 12 && y > 5 && y < 15) || (y === 10 && x > 5 && x < 20)) return 1;
+        // Create walls on edges, but leave gaps at exit points
+        if ((x === 0 && y !== 10) || (x === 24 && y !== 10) || y === 0 || y === 19) return 3;
+        // Create paths
+        if ((x === 12 && y > 5 && y < 15) || (y === 10 && x > 5)) return 1;
         return 5;
       })
     ),
