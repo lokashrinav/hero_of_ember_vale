@@ -180,7 +180,16 @@ export class BattleScene extends Phaser.Scene {
       
       // Show victory message
       this.showVictoryMessage(() => {
-        this.scene.start('OverworldScene', { battleVictory: true });
+        // Return to the same map and position
+        const returnMapName = this.registry.get('returnMapName');
+        const returnX = this.registry.get('returnPlayerX');
+        const returnY = this.registry.get('returnPlayerY');
+        
+        this.scene.start('OverworldScene', { 
+          battleVictory: true,
+          mapName: returnMapName,
+          fromExit: { x: returnX, y: returnY }
+        });
       });
     } else {
       // Game over

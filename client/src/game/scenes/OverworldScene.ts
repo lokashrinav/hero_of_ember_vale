@@ -324,20 +324,27 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private spawnEnemies() {
+    // Get list of all defeated enemies (persistent)
+    let defeatedEnemies = this.registry.get('defeatedEnemies') || [];
+    
     // Check if we just defeated an enemy
-    const defeatedEnemyId = this.registry.get('defeatedEnemyId');
+    const justDefeatedId = this.registry.get('defeatedEnemyId');
+    if (justDefeatedId) {
+      defeatedEnemies.push(justDefeatedId);
+      this.registry.set('defeatedEnemies', defeatedEnemies);
+      this.registry.remove('defeatedEnemyId');
+      console.log(`Added ${justDefeatedId} to defeated enemies list`);
+    }
     
     // Spawn enemies for current map
     this.currentMap.enemies?.forEach(enemyData => {
       const enemyX = enemyData.x * 32;
       const enemyY = enemyData.y * 32;
-      const enemyId = `enemy_${enemyX}_${enemyY}`;
+      const enemyId = `${this.currentMapName}_enemy_${enemyX}_${enemyY}`;
       
       // Skip spawning defeated enemies
-      if (defeatedEnemyId === enemyId) {
+      if (defeatedEnemies.includes(enemyId)) {
         console.log(`Skipping defeated enemy at ${enemyX}, ${enemyY}`);
-        // Clear the defeated enemy ID after skipping
-        this.registry.remove('defeatedEnemyId');
         return;
       }
       
@@ -647,10 +654,15 @@ export class OverworldScene extends Phaser.Scene {
 
   private startBattle(enemySprite: Phaser.Physics.Arcade.Sprite) {
     const enemyData = enemySprite.getData('enemyData');
-    // Store the enemy position to remove it after victory
-    const enemyId = `enemy_${enemySprite.x}_${enemySprite.y}`;
+    // Store the enemy ID to remove it after victory (use same format as spawn)
+    const enemyId = `${this.currentMapName}_enemy_${enemySprite.x}_${enemySprite.y}`;
     this.registry.set('defeatedEnemyId', enemyId);
-    enemySprite.setData('enemyId', enemyId);
+    
+    // Store current location to return to after battle
+    this.registry.set('returnMapName', this.currentMapName);
+    this.registry.set('returnPlayerX', this.player.sprite.x);
+    this.registry.set('returnPlayerY', this.player.sprite.y);
+    
     this.scene.start('BattleScene', { enemyData, returnScene: 'OverworldScene' });
   }
 
