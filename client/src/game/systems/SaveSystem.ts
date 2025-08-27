@@ -9,6 +9,7 @@ export interface SaveData {
   heroHealth: number;
   maxHealth: number;
   momsLunchUsed: boolean; // Track if mom's lunch revival has been used
+  hasLunchBoost?: boolean; // Track if hero has attack boost from mom's lunch
   trueDemonKingDefeated?: boolean;
 }
 
@@ -27,7 +28,8 @@ export class SaveSystem {
       gameProgress: 0,
       heroHealth: 100,
       maxHealth: 100,
-      momsLunchUsed: false
+      momsLunchUsed: false,
+      hasLunchBoost: false
     };
     this.saveGame();
     return this.currentSave;

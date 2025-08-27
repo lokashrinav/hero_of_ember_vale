@@ -128,8 +128,11 @@ export class BattleSystem {
     if (isBoss) {
       const saveData = GameManager.getInstance().saveSystem.getSaveData();
       if (saveData) {
-        // Boss deals damage to hero
-        const heroDamage = Math.floor(Math.random() * 10 + 5); // 5-15 damage
+        // Boss deals damage to hero - demons deal less than Demon King
+        const isDemonKing = this.enemyData.name?.toLowerCase().includes('king');
+        const heroDamage = isDemonKing ? 
+          Math.floor(Math.random() * 10 + 5) : // Demon King: 5-15 damage
+          Math.floor(Math.random() * 5 + 3);    // Regular demons: 3-8 damage
         saveData.heroHealth = Math.max(0, saveData.heroHealth - heroDamage);
         GameManager.getInstance().saveSystem.saveGame();
         
@@ -214,7 +217,17 @@ export class BattleSystem {
         // Restore health and mark lunch as used
         saveData.heroHealth = saveData.maxHealth;
         saveData.momsLunchUsed = true;
+        saveData.hasLunchBoost = true; // Add super attack boost!
         GameManager.getInstance().saveSystem.saveGame();
+        
+        const boostText = this.scene.add.text(width / 2, height / 2 + 100, 
+          '💪 Attack power DOUBLED!', {
+          fontSize: '20px',
+          fontFamily: 'monospace',
+          color: '#FFD700',
+          stroke: '#000000',
+          strokeThickness: 3
+        }).setOrigin(0.5);
         
         // Continue battle after revival
         this.scene.time.delayedCall(3000, () => {
@@ -222,6 +235,7 @@ export class BattleSystem {
           defeatText.destroy();
           lunchText.destroy();
           lunchEmoji.destroy();
+          boostText.destroy();
           this.battleState = 'active';
           this.currentTurn = 0;
           if ((window as any).battleUI) {
@@ -238,9 +252,13 @@ export class BattleSystem {
   }
 
   private calculateDamage(attack: number, defense: number): number {
+    // Check if hero has mom's lunch boost
+    const saveData = GameManager.getInstance().saveSystem.getSaveData();
+    const lunchBoost = saveData?.hasLunchBoost ? 2 : 1; // Double damage with lunch boost!
+    
     const baseDamage = Math.max(5, attack - defense + 10); // Minimum 5 damage, +10 bonus
     const variance = Math.random() * 0.4 + 0.8; // 0.8 to 1.2 multiplier
-    return Math.floor(baseDamage * variance);
+    return Math.floor(baseDamage * variance * lunchBoost);
   }
 
   private endBattle(victory: boolean) {
