@@ -5,6 +5,8 @@ import { DemonKingMusic } from '../audio/DemonKingMusic';
 export class TreasureRoomScene extends Phaser.Scene {
   private lloydSprite!: Phaser.GameObjects.Sprite;
   private javierSprite!: Phaser.GameObjects.Sprite;
+  private lloydShadow!: Phaser.GameObjects.Sprite;
+  private javierShadow!: Phaser.GameObjects.Sprite;
   private dialogText!: Phaser.GameObjects.Text;
   private phase = 0;
   private lloydHP = 1500;
@@ -41,15 +43,34 @@ export class TreasureRoomScene extends Phaser.Scene {
       });
     }
     
-    // Create Lord Lloyds Frontera (brown hair, business attire) - STATIC AND VISIBLE
-    this.lloydSprite = this.add.sprite(width / 2 - 100, 200, 'enemies', 0);
-    this.lloydSprite.setScale(4);
-    this.lloydSprite.setTint(0xD2691E); // Brown tint for hair and coat
-    
-    // Create Sir Javiers Asrahan (silver hair, blue uniform) - STATIC AND VISIBLE
-    this.javierSprite = this.add.sprite(width / 2 + 100, 200, 'enemies', 1);
-    this.javierSprite.setScale(4);
-    this.javierSprite.setTint(0x4169E1); // Blue uniform tint
+    // --- Lord Lloyd's Frontera ---
+    // brown hair + darker brown coat
+    this.lloydSprite = this.add.sprite(width/2 - 100, 200, 'enemies', 0)
+      .setScale(4)
+      .setVisible(true)
+      // tint order: topLeft(hair), topRight(hair), bottomLeft(coat), bottomRight(coat)
+      .setTint(0x8B4513, 0x8B4513, 0x4B3621, 0x4B3621);
+      // add a simple drop shadow via a duplicate underneath
+    this.lloydShadow = this.add.sprite(this.lloydSprite.x + 5, this.lloydSprite.y + 5, 'enemies', 0)
+      .setScale(4)
+      .setTint(0x000000, 0x000000, 0x000000, 0x000000)
+      .setAlpha(0.4)
+      .setDepth(this.lloydSprite.depth - 1);
+
+    // --- Sir Javier's Asrahan ---
+    // silver hair + blue uniform
+    this.javierSprite = this.add.sprite(width/2 + 100, 200, 'enemies', 1)
+      .setScale(4)
+      .setVisible(true)
+      // silver hair in top corners, blue uniform below
+      .setTint(0xC0C0C0, 0xC0C0C0, 0x4169E1, 0x4169E1);
+
+    // drop shadow for Javier too
+    this.javierShadow = this.add.sprite(this.javierSprite.x + 5, this.javierSprite.y + 5, 'enemies', 1)
+      .setScale(4)
+      .setTint(0x000000, 0x000000, 0x000000, 0x000000)
+      .setAlpha(0.4)
+      .setDepth(this.javierSprite.depth - 1);
     
     // Add static glowing auras - VISIBLE
     const lloydAura = this.add.circle(this.lloydSprite.x, this.lloydSprite.y, 70, 0xFFD700, 0.2);
