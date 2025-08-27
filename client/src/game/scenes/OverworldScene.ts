@@ -13,6 +13,7 @@ export class OverworldScene extends Phaser.Scene {
   private spirits!: Phaser.Physics.Arcade.Group;
   private enemies!: Phaser.Physics.Arcade.Group;
   private npcs!: Phaser.Physics.Arcade.Group;
+  private boundaries!: Phaser.Physics.Arcade.StaticGroup;
   private tilemap!: Phaser.Tilemaps.Tilemap;
   private dialogSystem!: DialogSystem;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -508,12 +509,10 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private setupCollisions() {
-    // Player vs walls
-    const walls = Array.from(this.physics.world.staticBodies);
-    if (walls.length > 0) {
-      walls.forEach(wall => {
-        this.physics.add.collider(this.player.sprite, wall);
-      });
+    // Player vs walls (boundaries group contains all walls/trees)
+    // The boundaries group was created in createTileMap() and contains all brown walls
+    if (this.boundaries) {
+      this.physics.add.collider(this.player.sprite, this.boundaries);
     }
 
     // Player vs spirits (capture opportunity)
@@ -650,7 +649,8 @@ export class OverworldScene extends Phaser.Scene {
   private createTileMap() {
     const tileSize = 32;
     this.tileSprites = this.add.group();
-    const boundaries = this.physics.add.staticGroup();
+    // Store boundaries as a class property for collision setup
+    this.boundaries = this.physics.add.staticGroup();
     
     // Tile color mapping
     const tileColors: { [key: number]: number } = {
@@ -698,7 +698,7 @@ export class OverworldScene extends Phaser.Scene {
             tileSize,
             tileSize
           );
-          boundaries.add(wall);
+          this.boundaries.add(wall);
           wall.setVisible(false);
         }
       }
