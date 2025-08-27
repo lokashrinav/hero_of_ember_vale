@@ -4,6 +4,7 @@ export class DialogSystem {
   private scene: Phaser.Scene;
   private dialogBox!: Phaser.GameObjects.Rectangle;
   private dialogText!: Phaser.GameObjects.Text;
+  private hintText!: Phaser.GameObjects.Text;
   private currentDialog: string[] = [];
   private currentIndex = 0;
   private isActive = false;
@@ -43,6 +44,20 @@ export class DialogSystem {
     );
     this.dialogText.setVisible(false);
     this.dialogText.setScrollFactor(0);
+    
+    // Hint text (Press SPACE to continue)
+    this.hintText = this.scene.add.text(
+      width - 200, 
+      height - 60, 
+      '[Press SPACE to continue]', 
+      {
+        fontSize: '14px',
+        fontFamily: 'monospace',
+        color: '#ffcc00'
+      }
+    );
+    this.hintText.setVisible(false);
+    this.hintText.setScrollFactor(0);
   }
 
   startDialog(dialog: string[]) {
@@ -61,6 +76,7 @@ export class DialogSystem {
   private showDialog() {
     this.dialogBox.setVisible(true);
     this.dialogText.setVisible(true);
+    this.hintText.setVisible(true);
     this.dialogText.setText(this.currentDialog[this.currentIndex]);
   }
 
@@ -80,6 +96,7 @@ export class DialogSystem {
     this.isActive = false;
     this.dialogBox.setVisible(false);
     this.dialogText.setVisible(false);
+    this.hintText.setVisible(false);
     
     // Remove input listener
     this.scene.input.keyboard?.off('keydown-SPACE', this.nextDialog, this);

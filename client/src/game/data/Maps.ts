@@ -89,10 +89,12 @@ export const GAME_MAPS: { [key: string]: MapZone } = {
     height: 25,
     tileData: Array(25).fill(null).map((_, y) =>
       Array(30).fill(null).map((__, x) => {
-        // Create walls on edges, but leave a gap at the exit point (x=29, y=12)
-        if (x === 0 || (x === 29 && y !== 12) || y === 0 || y === 24) return 3;
+        // Create walls on edges, but leave gaps at exit points
+        if (x === 0 || (x === 29 && y !== 12) || (y === 0 && x !== 15) || y === 24) return 3;
+        // Create paths
         if ((x === 15 && (y < 5 || y > 19)) || (y === 12 && (x > 10 && x < 20))) return 1;
-        if (Math.random() < 0.2) return 3;
+        // Random trees, but not on exit paths or near exit zones
+        if ((x !== 29 || y !== 12) && (x !== 15 || y !== 0) && Math.random() < 0.2) return 3;
         return 0;
       })
     ),
