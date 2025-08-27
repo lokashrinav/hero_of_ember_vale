@@ -44,7 +44,7 @@ export const BattleUI: React.FC = () => {
       const battleScene = game.scene.getScene('BattleScene') as any;
       if (battleScene && battleScene.battleSystem) {
         battleScene.battleSystem.playerAttack(index);
-        setIsPlayerTurn(false);
+        // Don't set isPlayerTurn here - let the battle system control it
       }
     }
   };

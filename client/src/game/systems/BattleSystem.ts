@@ -40,6 +40,13 @@ export class BattleSystem {
     const spirit = this.playerParty[spiritIndex];
     if (!spirit || spirit.currentHp <= 0) return;
 
+    // Immediately set turn to enemy to prevent double attacks
+    this.currentTurn = 1;
+    // Update UI to show enemy turn
+    if ((window as any).battleUI) {
+      (window as any).battleUI.setTurn(1);
+    }
+
     // Calculate damage
     const damage = this.calculateDamage(spirit.attack, this.enemyData.defense);
     this.enemyData.hp = Math.max(0, this.enemyData.hp - damage);
@@ -98,17 +105,22 @@ export class BattleSystem {
       return;
     }
 
-    // Switch to enemy turn
-    this.currentTurn = 1;
-    // Update UI turn indicator
-    if ((window as any).battleUI) {
-      (window as any).battleUI.setTurn(1);
-    }
+    // Enemy turn after delay
     this.scene.time.delayedCall(1500, () => this.enemyTurn());
   }
 
   private enemyTurn() {
     if (this.battleState !== 'active') return;
+    
+    // Ensure we're actually in enemy turn
+    if (this.currentTurn !== 1) {
+      console.log('enemyTurn called but not enemy turn, fixing...');
+      this.currentTurn = 0;
+      if ((window as any).battleUI) {
+        (window as any).battleUI.setTurn(0);
+      }
+      return;
+    }
 
     // Only bosses attack the hero directly
     const isBoss = this.enemyData.type === 'demon' || this.enemyData.name?.toLowerCase().includes('king');
@@ -150,9 +162,10 @@ export class BattleSystem {
       return;
     }
 
-    // Back to player turn
+    // Back to player turn - ensure this happens!
+    console.log('Switching back to player turn');
     this.currentTurn = 0;
-    // Update UI turn indicator
+    // Update UI turn indicator immediately
     if ((window as any).battleUI) {
       (window as any).battleUI.setTurn(0);
     }
