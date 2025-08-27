@@ -66,7 +66,7 @@ export class TreasureRoomScene extends Phaser.Scene {
     });
     
     // Boss HP Bars - Lloyds
-    this.add.text(width / 4, 50, 'LLOYDS FRONTERA', {
+    this.add.text(width / 4, 50, 'LLOYDS', {
       fontSize: '28px',
       fontFamily: 'monospace',
       color: '#000000',
@@ -79,7 +79,7 @@ export class TreasureRoomScene extends Phaser.Scene {
     lloydHpBar.name = 'lloydHP';
     
     // Javiers HP Bar
-    this.add.text(3 * width / 4, 50, 'JAVIERS ASRAHAN', {
+    this.add.text(3 * width / 4, 50, 'JAVIERS', {
       fontSize: '22px',
       fontFamily: 'monospace',
       color: '#000000',
