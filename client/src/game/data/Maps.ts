@@ -149,8 +149,15 @@ export const GAME_MAPS: { [key: string]: MapZone } = {
     height: 25,
     tileData: Array(25).fill(null).map((_, y) =>
       Array(30).fill(null).map((__, x) => {
-        if (x === 0 || x === 29 || y === 0 || y === 24) return 3;
+        // Create walls on edges, but leave gaps at exit points
+        if ((x === 0 && y !== 8) || x === 29 || (y === 0 && x !== 15) || y === 24) return 3;
+        // Create clear entrance path from west (cave entrance)
+        if (y === 8 && x < 6) return 1;
+        // Create main paths through the mountain
         if ((x === 15 && y > 5) || (y === 12 && x < 24)) return 1;
+        // Clear area around west entrance
+        if (x <= 2 && y >= 7 && y <= 9) return 1;
+        // Random rocks in lower area
         if (y > 15 && Math.random() < 0.3) return 3;
         return 4;
       })
