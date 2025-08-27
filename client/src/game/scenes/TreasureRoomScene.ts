@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GameManager } from '../GameManager';
 import { DemonKingMusic } from '../audio/DemonKingMusic';
+import { SPIRITS_DATA } from '../data/GameData';
 
 export class TreasureRoomScene extends Phaser.Scene {
   private waterSprite!: Phaser.GameObjects.Sprite;
@@ -17,6 +18,9 @@ export class TreasureRoomScene extends Phaser.Scene {
   private heroHealthBar!: Phaser.GameObjects.Rectangle;
   private heroHealthText!: Phaser.GameObjects.Text;
   private inBattle = false;
+  private spiritButtons: Phaser.GameObjects.Text[] = [];
+  private isPlayerTurn = true;
+  private playerSpirits: any[] = [];
 
   constructor() {
     super({ key: 'TreasureRoomScene' });
@@ -147,6 +151,82 @@ export class TreasureRoomScene extends Phaser.Scene {
     });
   }
 
+  private createSpiritUI() {
+    const { width, height } = this.cameras.main;
+    
+    // Clear old buttons
+    this.spiritButtons.forEach(btn => btn.destroy());
+    this.spiritButtons = [];
+    
+    // Create spirit selection area
+    const uiY = height - 200;
+    const spiritsPerRow = 5;
+    const buttonWidth = 100;
+    const buttonHeight = 40;
+    const spacing = 10;
+    
+    this.playerSpirits.forEach((spirit, index) => {
+      const row = Math.floor(index / spiritsPerRow);
+      const col = index % spiritsPerRow;
+      const x = 100 + col * (buttonWidth + spacing);
+      const y = uiY + row * (buttonHeight + spacing);
+      
+      // Spirit button background
+      const btnBg = this.add.rectangle(x, y, buttonWidth, buttonHeight, 
+        spirit.currentHp > 0 ? 0x4444ff : 0x333333, 0.8);
+      btnBg.setStrokeStyle(2, spirit.currentHp > 0 ? 0xffffff : 0x666666);
+      
+      // Spirit name and HP
+      const btnText = this.add.text(x, y, 
+        `${spirit.name}\nHP: ${spirit.currentHp}/${spirit.hp}`, {
+        fontSize: '11px',
+        fontFamily: 'monospace',
+        color: spirit.currentHp > 0 ? '#ffffff' : '#888888',
+        align: 'center'
+      }).setOrigin(0.5);
+      
+      // Make it interactive if spirit is alive and it's player's turn
+      if (spirit.currentHp > 0) {
+        btnBg.setInteractive();
+        btnBg.on('pointerdown', () => {
+          if (this.isPlayerTurn && this.inBattle) {
+            this.performAttack(index);
+          }
+        });
+        btnBg.on('pointerover', () => {
+          if (this.isPlayerTurn && this.inBattle) {
+            btnBg.setFillStyle(0x6666ff, 0.9);
+          }
+        });
+        btnBg.on('pointerout', () => {
+          btnBg.setFillStyle(0x4444ff, 0.8);
+        });
+      }
+      
+      this.spiritButtons.push(btnText);
+    });
+  }
+  
+  private updateSpiritUI() {
+    // Update spirit button texts with current HP
+    this.spiritButtons.forEach((btn, index) => {
+      if (index < this.playerSpirits.length) {
+        const spirit = this.playerSpirits[index];
+        btn.setText(`${spirit.name}\nHP: ${spirit.currentHp}/${spirit.hp}`);
+        btn.setColor(spirit.currentHp > 0 ? '#ffffff' : '#888888');
+      }
+    });
+  }
+  
+  private updateBattleText() {
+    if (this.isPlayerTurn) {
+      const aliveCount = this.playerSpirits.filter(s => s.currentHp > 0).length;
+      this.dialogText.setText(`Choose a spirit to attack! (${aliveCount} spirits remaining)`);
+    } else {
+      this.dialogText.setText('Water and Knight are attacking!');
+    }
+  }
+
   private startTrueBattle() {
     const dialogs = [
       "WATER: Oh? Someone actually beat my decoy demon king?",
@@ -202,7 +282,24 @@ export class TreasureRoomScene extends Phaser.Scene {
 
   private beginTrueCombat() {
     this.inBattle = true;
-    this.dialogText.setText('The TRUE final battle begins! Press SPACE to attack!');
+    this.isPlayerTurn = true;
+    
+    // Load player's collected spirits
+    const saveData = GameManager.getInstance().saveSystem.getSaveData();
+    if (saveData?.capturedSpirits) {
+      // Use ALL captured spirits, not just party
+      this.playerSpirits = saveData.capturedSpirits.map((id: number) => {
+        const spiritData = SPIRITS_DATA[id];
+        return {
+          ...spiritData,
+          id: id,
+          currentHp: spiritData.hp
+        };
+      });
+    }
+    
+    this.createSpiritUI();
+    this.updateBattleText();
     
     // Ultimate cheat: Press L to win instantly (for Water)
     this.input.keyboard?.once('keydown-L', () => {
@@ -215,20 +312,30 @@ export class TreasureRoomScene extends Phaser.Scene {
         this.defeatTrueDemonKing();
       });
     });
-    
-    this.input.keyboard?.once('keydown-SPACE', () => {
-      this.performAttack();
-    });
   }
 
-  private performAttack() {
-    // Player attacks both bosses
-    const waterDamage = 80 + Math.floor(Math.random() * 40);
-    const knightDamage = 60 + Math.floor(Math.random() * 30);
+  private performAttack(spiritIndex: number) {
+    if (!this.isPlayerTurn || spiritIndex >= this.playerSpirits.length) return;
+    
+    const spirit = this.playerSpirits[spiritIndex];
+    if (!spirit || spirit.currentHp <= 0) return;
+    
+    this.isPlayerTurn = false;
+    
+    // Calculate damage based on spirit's attack
+    const saveData = GameManager.getInstance().saveSystem.getSaveData();
+    const lunchBoost = saveData?.hasLunchBoost ? 2 : 1; // Apply lunch boost if active
+    
+    const baseDamage = spirit.attack * 3 * lunchBoost; // Multiplied for epic boss battle
+    const waterDamage = Math.floor(baseDamage + Math.random() * 40);
+    const knightDamage = Math.floor(baseDamage * 0.8 + Math.random() * 30);
     
     this.waterHP -= waterDamage;
     this.knightHP -= knightDamage;
     this.updateBossHP();
+    
+    // Show attack animation
+    this.dialogText.setText(`${spirit.name} attacks both bosses!`);
     
     // Flash effect
     this.cameras.main.flash(200, 255, 255, 255);
@@ -337,9 +444,27 @@ export class TreasureRoomScene extends Phaser.Scene {
     
     this.cameras.main.shake(500, 0.03);
     
+    // Attack random alive spirits
+    const aliveSpirits = this.playerSpirits.filter(s => s.currentHp > 0);
+    if (aliveSpirits.length > 0) {
+      const target = aliveSpirits[Math.floor(Math.random() * aliveSpirits.length)];
+      const spiritDamage = 15 + Math.floor(Math.random() * 10);
+      target.currentHp = Math.max(0, target.currentHp - spiritDamage);
+      
+      // Update spirit UI
+      this.updateSpiritUI();
+      
+      // Check if all spirits are defeated
+      if (this.playerSpirits.every(s => s.currentHp <= 0)) {
+        this.handleHeroDefeat();
+        return;
+      }
+    }
+    
     this.time.delayedCall(2000, () => {
       if (this.inBattle) {
-        this.beginTrueCombat();
+        this.isPlayerTurn = true;
+        this.updateBattleText();
       }
     });
   }
