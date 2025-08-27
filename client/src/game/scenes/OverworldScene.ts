@@ -30,7 +30,7 @@ export class OverworldScene extends Phaser.Scene {
     super({ key: 'OverworldScene' });
   }
 
-  create(data?: { mapName?: string; fromExit?: { x: number; y: number }; showInstructions?: boolean }) {
+  create(data?: { mapName?: string; fromExit?: { x: number; y: number }; showInstructions?: boolean; battleVictory?: boolean }) {
     GameManager.getInstance().changeState('overworld');
 
     // Load the current map
@@ -324,9 +324,25 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private spawnEnemies() {
+    // Check if we just defeated an enemy
+    const defeatedEnemyId = this.registry.get('defeatedEnemyId');
+    
     // Spawn enemies for current map
     this.currentMap.enemies?.forEach(enemyData => {
-      const enemy = new Enemy(this, enemyData.x * 32, enemyData.y * 32, enemyData.type);
+      const enemyX = enemyData.x * 32;
+      const enemyY = enemyData.y * 32;
+      const enemyId = `enemy_${enemyX}_${enemyY}`;
+      
+      // Skip spawning defeated enemies
+      if (defeatedEnemyId === enemyId) {
+        console.log(`Skipping defeated enemy at ${enemyX}, ${enemyY}`);
+        // Clear the defeated enemy ID after skipping
+        this.registry.remove('defeatedEnemyId');
+        return;
+      }
+      
+      const enemy = new Enemy(this, enemyX, enemyY, enemyData.type);
+      enemy.sprite.setData('enemyId', enemyId);
       this.enemies.add(enemy.sprite);
     });
     
@@ -631,7 +647,11 @@ export class OverworldScene extends Phaser.Scene {
 
   private startBattle(enemySprite: Phaser.Physics.Arcade.Sprite) {
     const enemyData = enemySprite.getData('enemyData');
-    this.scene.start('BattleScene', { enemyData });
+    // Store the enemy position to remove it after victory
+    const enemyId = `enemy_${enemySprite.x}_${enemySprite.y}`;
+    this.registry.set('defeatedEnemyId', enemyId);
+    enemySprite.setData('enemyId', enemyId);
+    this.scene.start('BattleScene', { enemyData, returnScene: 'OverworldScene' });
   }
 
   private autoSave() {

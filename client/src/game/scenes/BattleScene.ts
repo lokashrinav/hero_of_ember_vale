@@ -180,7 +180,7 @@ export class BattleScene extends Phaser.Scene {
       
       // Show victory message
       this.showVictoryMessage(() => {
-        this.scene.start('OverworldScene');
+        this.scene.start('OverworldScene', { battleVictory: true });
       });
     } else {
       // Game over
