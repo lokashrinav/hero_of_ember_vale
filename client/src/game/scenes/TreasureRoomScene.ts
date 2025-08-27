@@ -792,9 +792,18 @@ export class TreasureRoomScene extends Phaser.Scene {
           strokeThickness: 1
         }).setOrigin(0.5);
         
-        // Restore health
+        const boostText = this.add.text(width / 2, height / 2 + 180, '💪 10x DAMAGE BOOST ACTIVATED! 💪', {
+          fontSize: '24px',
+          fontFamily: 'monospace',
+          color: '#FFD700',
+          stroke: '#FF0000',
+          strokeThickness: 3
+        }).setOrigin(0.5);
+        
+        // Restore health AND activate 10x damage boost!
         saveData.heroHealth = saveData.maxHealth;
         saveData.momsLunchUsed = true;
+        saveData.hasLunchBoost = true;  // THIS IS THE FIX - ACTIVATE THE 10x DAMAGE!
         GameManager.getInstance().saveSystem.saveGame();
         this.updateHeroHealthBar();
         
@@ -805,6 +814,7 @@ export class TreasureRoomScene extends Phaser.Scene {
           lunchText.destroy();
           lunchEmoji.destroy();
           momText.destroy();
+          boostText.destroy();
           DemonKingMusic.play(0.7);
           this.inBattle = true;
           this.beginTrueCombat();
