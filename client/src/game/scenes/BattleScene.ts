@@ -59,14 +59,9 @@ export class BattleScene extends Phaser.Scene {
       
       if (i < playerParty.length) {
         const spiritIndex = playerParty[i];
-        // Create simple colored rectangle for spirit in battle
-        const graphics = this.add.graphics();
-        const colors = [0xffa500, 0x00bfff, 0xffff00, 0x8b4513, 0x00ff7f, 0x9370db, 0x32cd32, 0x2f4f4f, 0xffd700];
-        graphics.fillStyle(colors[spiritIndex % colors.length]);
-        graphics.fillRect(0, 0, 48, 48);
-        graphics.generateTexture(`battle-spirit-${spiritIndex}`, 48, 48);
-        const sprite = this.add.sprite(x, y, `battle-spirit-${spiritIndex}`);
-        graphics.destroy();
+        // Use proper spirit sprites from the spritesheet
+        const sprite = this.add.sprite(x, y, 'spirits', spiritIndex);
+        sprite.setScale(2);  // Make them bigger for battle
         this.playerSprites.push(sprite);
         
         // HP bar
@@ -79,13 +74,17 @@ export class BattleScene extends Phaser.Scene {
     // Enemy area
     const enemyData = this.battleSystem.getCurrentEnemy();
     if (enemyData) {
-      // Create simple colored rectangle for enemy in battle
-      const graphics = this.add.graphics();
-      graphics.fillStyle(0xff4444); // Red color
-      graphics.fillRect(0, 0, 64, 64);
-      graphics.generateTexture('battle-enemy', 64, 64);
-      const sprite = this.add.sprite(width - 200, height / 2, 'battle-enemy');
-      graphics.destroy();
+      // Use proper enemy sprites from the spritesheet
+      const enemyTypeToIndex: {[key: string]: number} = {
+        'goblin': 0,
+        'orc': 1,
+        'skeleton': 2,
+        'troll': 3,
+        'demon': 4
+      };
+      const enemyIndex = enemyTypeToIndex[enemyData.type] || 0;
+      const sprite = this.add.sprite(width - 200, height / 2, 'enemies', enemyIndex);
+      sprite.setScale(3);  // Make enemy bigger for battle
       this.enemySprites.push(sprite);
       
       // Enemy HP bar

@@ -30,7 +30,7 @@ export class OverworldScene extends Phaser.Scene {
     super({ key: 'OverworldScene' });
   }
 
-  create(data?: { mapName?: string; fromExit?: { x: number; y: number } }) {
+  create(data?: { mapName?: string; fromExit?: { x: number; y: number }; showInstructions?: boolean }) {
     GameManager.getInstance().changeState('overworld');
 
     // Load the current map
@@ -201,6 +201,32 @@ export class OverworldScene extends Phaser.Scene {
     
     // Create UI elements
     this.createUI();
+    
+    // Show special instruction when entering Whispering Woods
+    if (data?.showInstructions && this.currentMapName === 'forest') {
+      const instructionText = this.add.text(
+        this.cameras.main.width / 2,
+        100,
+        'Collect spirits by going to ghost-like figures!',
+        {
+          fontSize: '20px',
+          fontFamily: 'monospace',
+          color: '#90EE90',
+          stroke: '#000000',
+          strokeThickness: 3
+        }
+      ).setOrigin(0.5).setScrollFactor(0);
+      
+      // Fade out the instruction after 4 seconds
+      this.time.delayedCall(4000, () => {
+        this.tweens.add({
+          targets: instructionText,
+          alpha: 0,
+          duration: 1000,
+          onComplete: () => instructionText.destroy()
+        });
+      });
+    }
   }
 
   private playZoneMusic() {
@@ -913,7 +939,8 @@ export class OverworldScene extends Phaser.Scene {
     this.time.delayedCall(500, () => {
       this.scene.restart({ 
         mapName, 
-        fromExit: exitX && exitY ? { x: exitX * 32, y: exitY * 32 } : undefined 
+        fromExit: exitX && exitY ? { x: exitX * 32, y: exitY * 32 } : undefined,
+        showInstructions: mapName === 'forest' 
       });
     });
   }
