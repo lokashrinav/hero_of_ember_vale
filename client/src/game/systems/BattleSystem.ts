@@ -74,21 +74,30 @@ export class BattleSystem {
         (window as any).battleUI.setTurn(-1);  // Clear turn indicator
       }
       
-      // Make the enemy sprite fade out immediately
+      // IMMEDIATELY DESTROY the enemy sprite - no more waiting!
       const battleScene = this.scene as any;
       if (battleScene.enemySprites && battleScene.enemySprites.length > 0) {
         battleScene.enemySprites.forEach((sprite: any) => {
+          // Fade and destroy completely
           this.scene.tweens.add({
             targets: sprite,
             alpha: 0,
-            duration: 500,
-            ease: 'Power2'
+            duration: 300,
+            ease: 'Power2',
+            onComplete: () => {
+              sprite.destroy();  // DESTROY IT COMPLETELY
+            }
           });
+          // Also hide it immediately while fading
+          sprite.setVisible(false);
+          sprite.setActive(false);
         });
+        // Clear the array so it can't be rendered again
+        battleScene.enemySprites = [];
       }
       
-      // Delay ending battle slightly so fade is visible
-      this.scene.time.delayedCall(600, () => {
+      // End battle after a short delay
+      this.scene.time.delayedCall(400, () => {
         this.endBattle(true);
       });
       return;
