@@ -93,8 +93,12 @@ export const GAME_MAPS: { [key: string]: MapZone } = {
         if (x === 0 || (x === 29 && y !== 12) || (y === 0 && x !== 15) || y === 24) return 3;
         // Create paths
         if ((x === 15 && (y < 5 || y > 19)) || (y === 12 && (x > 10 && x < 20))) return 1;
-        // Random trees, but not on exit paths or near exit zones
-        if ((x !== 29 || y !== 12) && (x !== 15 || y !== 0) && Math.random() < 0.2) return 3;
+        // Clear area around north exit (x=15, y=0)
+        if (x >= 14 && x <= 16 && y <= 1) return 0;
+        // Clear area around east exit (x=29, y=12) and spawn point (x=28, y=12)
+        if (x >= 27 && x <= 29 && y >= 11 && y <= 13) return 0;
+        // Random trees, but not on paths or near exits
+        if (Math.random() < 0.2) return 3;
         return 0;
       })
     ),
