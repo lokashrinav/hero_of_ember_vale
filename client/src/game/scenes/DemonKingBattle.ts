@@ -391,8 +391,7 @@ export class DemonKingBattle extends Phaser.Scene {
     const { width, height } = this.cameras.main;
     
     if (!saveData.momsLunchUsed) {
-      // Mom's lunch saves the day!
-      DemonKingMusic.stop();
+      // Mom's lunch saves the day! (Keep music playing)
       
       const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.95);
       const defeatText = this.add.text(width / 2, height / 2 - 50, 'YOU LOSE!', {
@@ -443,7 +442,7 @@ export class DemonKingBattle extends Phaser.Scene {
           lunchText.destroy();
           lunchEmoji.destroy();
           momText.destroy();
-          DemonKingMusic.play(0.5);
+          // Music already playing, just continue combat
           this.beginCombat();
         });
       });
